@@ -1,0 +1,46 @@
+{{- if strings.HasSuffix .Permalink "/zh/" -}}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ site.Title }}</title>
+<link rel="alternate" hreflang="zh" href="{{ .Permalink }}">
+<link rel="alternate" hreflang="en" href="{{ replace .Permalink "/zh/" "/en/" 1 }}">
+<link rel="alternate" hreflang="x-default" href="{{ replace .Permalink "/zh/" "/en/" 1 }}">
+<script>
+(() => {
+  let pick = '';
+  try {
+    const saved = localStorage.getItem('lang');
+    if (saved === 'zh' || saved === 'en') pick = saved;
+  } catch {}
+  if (!pick) {
+    const list = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || '']);
+    for (const raw of list) {
+      const code = String(raw || '').toLowerCase();
+      if (code === 'zh' || code.startsWith('zh-')) { pick = 'zh'; break; }
+      if (code === 'en' || code.startsWith('en-')) { pick = 'en'; break; }
+    }
+  }
+  const lang = pick || 'en';
+  location.replace(lang + '/' + location.search + location.hash);
+})();
+</script>
+<noscript><meta http-equiv="refresh" content="0; url={{ .Permalink }}"></noscript>
+</head>
+<body>
+<p><a href="zh/">中文</a> · <a href="en/">English</a></p>
+</body>
+</html>
+{{- else -}}
+<!doctype html>
+<html lang="{{ site.Language.LanguageCode }}">
+<head>
+<title>{{ .Permalink }}</title>
+<link rel="canonical" href="{{ .Permalink }}">
+<meta charset="utf-8">
+<meta http-equiv="refresh" content="0; url={{ .Permalink }}">
+</head>
+</html>
+{{- end -}}

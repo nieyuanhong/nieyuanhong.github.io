@@ -1,0 +1,18 @@
+{{ define "main" }}
+{{ $zh := eq .Lang "zh" }}
+{{ $posts := first 4 (where site.RegularPages "Section" "posts") }}
+{{ partial "world" (dict "page" . "posts" $posts) }}
+<div class="wrap columns">
+  <section>
+    <div class="heading"><h2>{{ if $zh }}最新文章{{ else }}Latest writing{{ end }}</h2>
+    <a href="{{ (site.GetPage "/posts").RelPermalink }}">{{ if $zh }}全部文章{{ else }}All articles{{ end }} {{ partial "icon" "arrow" }}</a></div>
+    <button id="restore-library" type="button" hidden>{{ if $zh }}挂载文章库{{ else }}Mount library{{ end }} <code>mount ~/library</code></button>
+    <div id="shelf">{{ partial "entries" $posts }}</div>
+  </section>
+  <aside>
+    <div class="heading"><h2>{{ if $zh }}实验台{{ else }}Lab bench{{ end }}</h2>
+    <a href="{{ (site.GetPage "/lab").RelPermalink }}">{{ if $zh }}查看实验{{ else }}Explore{{ end }} {{ partial "icon" "arrow" }}</a></div>
+    {{ partial "cache" . }}
+  </aside>
+</div>
+{{ end }}

@@ -1,0 +1,4 @@
+{{- $file := or (.Get 0) "small-file-reads.zip" -}}
+{{- $label := .Get 1 -}}
+{{- $size := or (.Get 2) "ZIP 14 KiB" -}}
+<a class="download" href="{{ printf "downloads/%s" $file | relURL }}" download>{{ partial "icon" "download" }} {{ or $label (cond (eq .Page.Lang "zh") "下载脚本与原始数据" "Download scripts and raw data") }} · {{ $size }}</a>

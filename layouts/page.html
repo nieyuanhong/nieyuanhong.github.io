@@ -1,0 +1,16 @@
+{{ define "main" }}
+{{ $zh := eq .Lang "zh" }}
+<article class="reading">
+  {{ if eq .Section "posts" }}
+  <div class="meta"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time><span>{{ .Params.topic }}</span></div>
+  {{ end }}
+  <h1>{{ .Title }}</h1>
+  <div class="prose">{{ .Content }}</div>
+  {{ if eq .Section "posts" }}
+  <div class="after">
+    <a href="{{ (site.GetPage "/lab").RelPermalink }}">{{ if $zh }}实验台与复现数据{{ else }}Data and reproduction{{ end }} {{ partial "icon" "arrow" }}</a>
+    <a href="{{ (site.GetPage "/posts").RelPermalink }}">{{ if $zh }}全部文章{{ else }}All articles{{ end }} {{ partial "icon" "arrow" }}</a>
+  </div>
+  {{ end }}
+</article>
+{{ end }}

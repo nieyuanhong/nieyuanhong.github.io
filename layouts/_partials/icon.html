@@ -1,0 +1,10 @@
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+{{- if eq . "moon" -}}<path d="M20.8 13.4A9 9 0 1 1 10.6 3.2a7.3 7.3 0 0 0 10.2 10.2Z"/>
+{{- else if eq . "sun" -}}<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/>
+{{- else if eq . "rss" -}}<path d="M4 4a16 16 0 0 1 16 16M4 10a10 10 0 0 1 10 10" stroke-width="2.4"/><circle cx="5.3" cy="18.7" r="1.8" fill="currentColor" stroke="none"/>
+{{- else if eq . "git" -}}<path fill="currentColor" stroke="none" d="M12 1a11 11 0 0 0-3.48 21.44c.55.1.75-.24.75-.53v-2.08c-3.06.66-3.7-1.3-3.7-1.3-.5-1.27-1.22-1.61-1.22-1.61-1-.68.08-.67.08-.67 1.1.08 1.69 1.14 1.69 1.14.98 1.68 2.57 1.2 3.2.92.1-.71.39-1.2.7-1.47-2.43-.28-5-1.22-5-5.44 0-1.2.43-2.18 1.13-2.95-.11-.28-.49-1.4.11-2.91 0 0 .92-.3 3.02 1.12a10.65 10.65 0 0 1 5.5 0c2.1-1.42 3.02-1.12 3.02-1.12.6 1.51.22 2.63.11 2.91a4.22 4.22 0 0 1 1.13 2.95c0 4.23-2.57 5.16-5.01 5.43.39.34.75 1.01.75 2.04v3.05c0 .29.2.64.76.53A11 11 0 0 0 12 1Z"/>
+{{- else if eq . "lang" -}}<path d="M3 5h12M9 3v2M6 8c1 2 3 5 6 6M12 5c-1 5-3 8-9 11m9 5 5-12 5 12m-8-4h6"/>
+{{- else if eq . "arrow" -}}<path d="M4 12h16m-7-7 7 7-7 7"/>
+{{- else if eq . "download" -}}<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>
+{{- end -}}
+</svg>

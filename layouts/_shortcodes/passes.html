@@ -1,0 +1,30 @@
+{{- $zh := eq .Page.Lang "zh" -}}
+{{- $times := hugo.Data.passes -}}
+{{- $rounds := len (index $times "dw-1024").first -}}
+<figure class="pass-plot">
+  <figcaption>
+    {{ if $zh }}乱序读取耗时{{ else }}Shuffled reads{{ end }}
+    <select disabled aria-label="{{ if $zh }}选择计时轮次{{ else }}Select a timing round{{ end }}">
+      <option>{{ if $zh }}{{ $rounds }} 轮中位数{{ else }}{{ $rounds }}-run median{{ end }}</option>
+      {{ range seq $rounds }}<option>{{ if $zh }}第 {{ . }} 轮{{ else }}Run {{ . }}{{ end }}</option>{{ end }}
+    </select>
+  </figcaption>
+  <div aria-live="polite" aria-atomic="true">
+    {{ range $id := slice "dw-1024" "sq-1024" "dw-1024-2m" }}
+      <div class="pass-reader">
+        {{ if eq $id "sq-1024" }}SquashFS <span>· squashfuse_ll</span>
+        {{ else if eq $id "dw-1024" }}DwarFS <span>· 512 MiB {{ if $zh }}默认{{ else }}default{{ end }}</span>
+        {{ else }}DwarFS <span>· 2 MiB</span>{{ end }}
+      </div>
+      {{ range $phase := slice "first" "repeat" }}
+        {{ $samples := index $times $id $phase }}
+        {{ $median := index (sort $samples) (div $rounds 2) }}
+        <div class="pass-row {{ $phase }}" data-times="{{ $median }},{{ delimit $samples "," }}">
+          {{ if eq $phase "first" }}{{ if $zh }}首读{{ else }}First{{ end }}{{ else }}{{ if $zh }}重读{{ else }}Repeat{{ end }}{{ end }}
+          <span aria-hidden="true" style="--ms:{{ $median }}"></span>
+          <b>{{ lang.FormatNumber 0 $median }} ms</b>
+        </div>
+      {{ end }}
+    {{ end }}
+  </div>
+</figure>

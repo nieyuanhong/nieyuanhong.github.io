@@ -1,0 +1,18 @@
+{{ $zh := eq .Lang "zh" }}
+{{ $initial := index hugo.Data.cache 0 }}
+<section class="bench">
+  <h3>{{ if $zh }}读 1.7 MiB，要解压多少？{{ else }}How much decoding for a 1.7 MiB read?{{ end }}</h3>
+  <p>{{ if $zh }}切换 DwarFS 块缓存预算{{ else }}Choose a DwarFS block cache budget{{ end }}</p>
+  <div class="choices" role="group" aria-label="{{ if $zh }}缓存预算，单位 MiB{{ else }}Cache budget in MiB{{ end }}">
+    {{ range $i, $d := hugo.Data.cache }}
+      <button type="button" aria-pressed="{{ if eq $i 0 }}true{{ else }}false{{ end }}" data-mib="{{ printf "%.1f" (div $d.bytes 1048576.0) }}" data-evicted="{{ $d.evicted }}">{{ $d.budget }}</button>
+    {{ end }}
+    <span>MiB</span>
+  </div>
+  <output aria-live="polite">
+    <strong>{{ printf "%.1f" (div $initial.bytes 1048576.0) }}</strong> MiB
+    <span>{{ if $zh }}驱逐 {{ end }}<b>{{ $initial.evicted }}</b>{{ if $zh }} 次{{ else }} evictions{{ end }}</span>
+  </output>
+  <div class="meter" aria-hidden="true"><div style="width:{{ printf "%.2f" (div $initial.bytes 10485760.0) }}%"></div></div>
+  <div class="axis"><span>0</span><span>1,000 MiB</span></div>
+</section>

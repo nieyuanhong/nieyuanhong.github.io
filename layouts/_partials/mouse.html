@@ -1,0 +1,30 @@
+{{ $zh := eq .Lang "zh" }}
+<dialog id="mouse-panel" aria-labelledby="mouse-title">
+  <form method="dialog"><button aria-label="{{ if $zh }}合上{{ else }}Close{{ end }}" autofocus>×</button></form>
+  <svg class="underside" viewBox="0 0 96 130" shape-rendering="crispEdges" aria-hidden="true">
+    <path fill="#101725" d="M23 1h50v4h8v7h6v11h4v83h-4v10h-7v7H69v5H26v-4H16v-7H9v-11H5V23h4V12h6V5h8z"/>
+    <path fill="#b08768" d="M24 4h48v4h6v7h6v10h4v79h-4v10h-7v6H67v5H28v-4h-9v-7h-7v-10H8V25h4V15h6V8h6z"/>
+    <path fill="#ffdfaa" d="M24 4h47v4h6v7h5v10h3v76h-4v10h-7v6h-9v4H28v-4h-9v-6h-7v-10H8V25h4V15h6V8h6z"/>
+    <path fill="#ffefcf" d="M24 4h46v3H26v4h-6v7h-5v9h-4v73H8V25h4V15h6V8h6z"/>
+    <path fill="#3e3c42" d="M22 13h52v10H22zM21 106h54v8H21zM40 30h16v20H40zM21 60h54v12H21z"/>
+    <path fill="#666165" d="M24 14h48v2H24zM23 107h50v2H23zM23 63h50v2H23z"/>
+    <path fill="#171f28" d="M42 32h12v16H42zM23 64h50v6H23z"/>
+    <path class="sensor" fill="#f25e37" d="M45 35h6v10h-6z"/>
+    <path fill="#fff1a9" d="M46 36h3v4h-3z"/>
+    <path fill="#946e59" d="M26 55h4v3h-4zM46 55h4v3h-4zM66 55h4v3h-4z"/>
+    <g class="slider"><path fill="#162734" d="M22 59h12v14H22z"/><path fill="#159987" d="M23 60h10v10H23z"/><path fill="#80ffcf" d="M23 60h10v2H23zM26 64h1v4h-1zM29 64h1v4h-1z"/></g>
+    <path fill="#614541" d="M29 80h38v20H29z"/>
+    <path fill="#302f39" d="M31 82h34v16H31z"/>
+    <g class="dongle"><path fill="#b1b5a8" d="M35 84h14v12H35z"/><path fill="#5a6063" d="M37 86h4v3h-4zM37 91h4v3h-4z"/><path fill="#e27039" d="M49 83h12v14H49z"/><path fill="#ffbe75" d="M49 83h12v3H49z"/></g>
+  </svg>
+  <div>
+    <h3 id="mouse-title">{{ if $zh }}三模鼠标{{ else }}Tri-mode mouse{{ end }}</h3>
+    <p id="connection" role="status"></p>
+    <div class="mode-row">
+      <button data-run="mouse usb">USB</button>
+      <button data-run="mouse bt">{{ if $zh }}蓝牙{{ else }}Bluetooth{{ end }}</button>
+      <button data-run="mouse 2.4g">2.4G</button>
+    </div>
+    <button id="accessory"></button>
+  </div>
+</dialog>

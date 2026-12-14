@@ -1,0 +1,7 @@
+[
+  { "budget": 2, "bytes": 1005777830, "evicted": 968 },
+  { "budget": 4, "bytes": 696206540, "evicted": 669 },
+  { "budget": 8, "bytes": 195741660, "evicted": 183 },
+  { "budget": 12, "bytes": 11328138, "evicted": 0 },
+  { "budget": 512, "bytes": 11328138, "evicted": 0 }
+]

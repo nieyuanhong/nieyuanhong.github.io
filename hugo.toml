@@ -1,0 +1,27 @@
+baseURL = 'https://nieyuanhong.github.io/'
+title = 'mount ~/world'
+defaultContentLanguage = 'zh'
+defaultContentLanguageInSubdir = true
+disableKinds = ['taxonomy', 'term']
+timeZone = 'Asia/Shanghai'
+
+[params]
+  github = 'nieyuanhong'
+
+[languages.zh]
+  label = '中文'
+  locale = 'zh-CN'
+  weight = 1
+  [languages.zh.params]
+    description = '记录 Windows 与 Linux 上的文件系统、压缩存储和性能实验。'
+
+[languages.en]
+  label = 'English'
+  locale = 'en-US'
+  weight = 2
+  [languages.en.params]
+    description = 'Field notes on file systems, compression and performance on Windows and Linux.'
+
+[outputs]
+  home = ['html', 'rss']
+  section = ['html']
