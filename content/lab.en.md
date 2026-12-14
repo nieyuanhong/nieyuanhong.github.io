@@ -21,7 +21,9 @@ The archive includes a README, three Python scripts and three raw CSV files. Use
 
 Reference machine: Alpine 3.21.3 on WSL2, Core i7-1165G7, Python 3.12.16, DwarFS 0.15.10, squashfs-tools 4.6.1 and squashfuse_ll 0.5.2.
 
-## Additional experiment scripts
+## Additional experiment scripts & Git repository
+
+You can also browse or clone every standalone script and raw CSV directly from GitHub: [github.com/nieyuanhong/fs-lab](https://github.com/nieyuanhong/fs-lab).
 
 {{< download "field-notes-scripts.zip" "Download standalone scripts for ZS-03 to SF-08" "ZIP 10 KiB" >}}
 

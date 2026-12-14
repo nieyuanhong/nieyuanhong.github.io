@@ -21,7 +21,9 @@ description = "从五次独立重放中选择一个缓存预算，查看解压�
 
 记录环境：WSL2 上的 Alpine 3.21.3，Core i7-1165G7，Python 3.12.16，DwarFS 0.15.10，squashfs-tools 4.6.1，squashfuse_ll 0.5.2。
 
-## 其他实验脚本
+## 其他实验脚本与 Git 仓库
+
+全部 8 篇文章的独立脚本和原始 CSV 也可以直接从 GitHub 克隆或在线查看源码：[github.com/nieyuanhong/fs-lab](https://github.com/nieyuanhong/fs-lab)。
 
 {{< download "field-notes-scripts.zip" "下载其余四组实验脚本" "ZIP 10 KiB" >}}
 
