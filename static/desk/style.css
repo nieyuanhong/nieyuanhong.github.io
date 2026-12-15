@@ -64,6 +64,8 @@ button:focus-visible {outline:2px solid var(--mint);outline-offset:2px}
 }
 :root[data-theme=night] .wing-left {background-image:url("art/ext-left-night.png")}
 :root[data-theme=night] .wing-right {background-image:url("art/ext-right-night.png")}
+#stage[data-empty] .wing-left {background-image:url("art/ext-left-grid.png")}
+:root[data-theme=night] #stage[data-empty] .wing-left {background-image:url("art/ext-left-grid-night.png")}
 @media (min-aspect-ratio: 16/9) {
   #stage {justify-content:center}
   .wing {display:block}
@@ -87,10 +89,13 @@ button:focus-visible {outline:2px solid var(--mint);outline-offset:2px}
   clip-path:inset(0 0 32.5% 0);
 }
 .grid {
-  mask:url("art/tiles.png") 0 0/1300% 100% no-repeat;
-  transition:mask-position .78s steps(12), opacity .32s steps(6);
+  mask:url("art/tiles-wp.png") 0 0/1300% 100% no-repeat;
+  -webkit-mask:url("art/tiles-wp.png") 0 0/1300% 100% no-repeat;
 }
-[data-empty] .grid {mask-position:100% 0}
+.scene.ready .grid {
+  transition:mask-position .78s steps(12), -webkit-mask-position .78s steps(12), opacity .32s steps(6);
+}
+[data-empty] .grid {mask-position:100% 0;-webkit-mask-position:100% 0}
 [data-noroom] .grid {display:none}
 
 /* 夜间卸掉红宝石台灯后房间与桌面物件同步变暗 */
@@ -163,16 +168,23 @@ button:focus-visible {outline:2px solid var(--mint);outline-offset:2px}
   border:1px dashed rgba(147,243,196,.48);background:rgba(147,243,196,.05);
   border-radius:6px;transition:opacity .18s;
 }
+.zone-beam {left:2.0%;top:2.2%;width:78.0%;height:14.0%}
 .zone-sill {left:4.5%;top:62.5%;width:74.5%;height:4.2%}
 .zone-desk {left:3.5%;top:67.8%;width:93.0%;height:19.0%}
 .zone-wall {left:81.6%;top:6.0%;width:16.8%;height:57.5%}
+.scene[data-editing][data-drag-surface="beam"] .zone-beam,
 .scene[data-editing][data-drag-surface="desk"] .zone-desk,
 .scene[data-editing][data-drag-surface="sill"] .zone-sill,
 .scene[data-editing][data-drag-surface="desk-or-sill"] :is(.zone-desk,.zone-sill),
 .scene[data-editing][data-drag-surface="wall"] .zone-wall {opacity:1}
 
+/* 玻璃风铃摇曳动画 */
+.prop[data-prop=chime] {transform-origin:50% 0}
+.prop[data-prop=chime].ringing {animation:chime-sway 1.4s ease-in-out}
+@keyframes chime-sway {0%,100% {transform:rotate(0)} 20% {transform:rotate(9deg)} 45% {transform:rotate(-7deg)} 70% {transform:rotate(4deg)} 85% {transform:rotate(-2deg)}}
+
 /* 红宝石台灯 3 拍倾倒物理动画（围绕底座支点向左顺滑倾倒！） */
-.prop[data-prop=lamp] {transform-origin:53.7% 88.9%}
+.prop[data-prop=lamp] {transform-origin:50% 93.5%}
 .scene[data-lamp-phase=aim] .prop[data-prop=lamp] {
   animation:lamp-tremble .24s ease-in-out 2;
 }
@@ -256,6 +268,15 @@ button:focus-visible {outline:2px solid var(--mint);outline-offset:2px}
 .plaque-btn.primary {background:rgba(147,243,196,.18);color:#b9fbe0;border-color:rgba(147,243,196,.42)}
 .plaque-btn.primary:hover {background:#93f3c4;color:#142830}
 .scene[data-editing] .plaque-btn {pointer-events:none}
+
+/* 夜间红宝石台灯柔和常驻暖光（pointer-events:none，绝不阻挡周围木墙便签点击！） */
+.lamp-ambient {
+  position:absolute;z-index:258;width:32%;height:58%;pointer-events:none;
+  transform:translate(-50%,-52%);
+  background:radial-gradient(circle, rgba(255,96,76,.38) 0%, rgba(242,124,42,.22) 40%, transparent 74%);
+  opacity:0;transition:opacity .32s ease;
+}
+:root[data-theme=night] .scene:not([data-nolamp]) .lamp-ambient {opacity:1}
 
 /* 克制的音频响应红宝石暖晕 */
 .audio-glow {
@@ -356,17 +377,31 @@ button:focus-visible {outline:2px solid var(--mint);outline-offset:2px}
 
 .scene[data-perch=keyboard] .cat::before {
   background-image:var(--cat-kb);transform:none;
+  background-position:100% 0;
+}
+.scene[data-perch=keyboard][data-cat-phase=active] .cat::before {
   animation:cat-play .58s steps(2) infinite;
 }
+
+/* 3 帧自然蘸咖啡：dip (0%) -> lick (50%) -> done 满足眯眼端坐 (100%) */
 .scene[data-perch=coffee] .cat::before {
   background-image:var(--cat-coffee);
-  animation:cat-play 1.18s steps(2) infinite;
+  background-size:300% 100%;
+  background-position:100% 0;
 }
+.scene[data-perch=coffee][data-cat-phase=dip] .cat::before {background-position:0% 0}
+.scene[data-perch=coffee][data-cat-phase=lick] .cat::before {background-position:50% 0}
+.scene[data-perch=coffee][data-cat-phase=done] .cat::before {background-position:100% 0}
+
+/* 拨鼠标：连拍 3 下后静蹲观察 */
 .scene[data-perch=mouse] .cat::before {
   background-image:var(--cat-mouse);transform:none;
-  animation:cat-play .68s steps(2) infinite;
+  background-position:0% 0;
 }
-.scene[data-perch=mouse] [data-part=mouse] {animation:mouse-wiggle .68s steps(2) infinite}
+.scene[data-perch=mouse][data-cat-phase=active] .cat::before {
+  animation:cat-play .62s steps(2) infinite;
+}
+.scene[data-perch=mouse][data-cat-phase=active] [data-part=mouse] {animation:mouse-wiggle .62s steps(2) infinite}
 .scene[data-perch=lamp] .cat::before {
   background-image:var(--cat-lamp);
   background-position:100% 0;
@@ -525,7 +560,7 @@ button:focus-visible {outline:2px solid var(--mint);outline-offset:2px}
 .close-btn {width:28px;height:28px;font-size:20px;line-height:1;color:#bad2d5;border-radius:5px}
 .close-btn:hover {background:rgba(255,255,255,.1);color:#fff}
 
-.note-editor {right:28px;top:96px;width:min(340px, calc(100vw - 40px));padding:12px 14px}
+.note-editor {left:50%;top:50%;transform:translate(-50%,-50%);width:min(360px, calc(100vw - 36px));padding:14px 16px}
 #note-form {display:flex;gap:8px;margin-top:10px}
 #note-input {
   flex:1;min-width:0;padding:6px 9px;border-radius:6px;border:1px solid var(--line);

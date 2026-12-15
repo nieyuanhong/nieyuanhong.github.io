@@ -15,12 +15,12 @@
     <div class="layer" data-part="lua" style="--day:url('art/lua.png');--night:url('art/lua-night.png')"></div>
     <div class="layer grid" data-part="grid" style="--day:url('art/grid.png');--night:url('art/grid-night.png')"></div>
     <div class="layer" data-part="studio" style="--day:url('art/studio.png');--night:url('art/studio-night.png')"></div>
-    <div class="layer" data-part="decor-top" style="--day:url('art/decor-top.png');--night:url('art/decor-top-night.png')"></div>
     <div class="layer layer-machine" data-part="machine" style="--day:url('art/machine.png');--night:url('art/machine-night.png')"></div>
     <div class="layer layer-cable" data-part="cable" style="--day:url('art/cable.png');--night:url('art/cable-night.png')"></div>
     <div class="layer layer-mouse" data-part="mouse" style="--day:url('art/mouse.png');--night:url('art/mouse-night.png')"></div>
 
     <!-- 整理模式摆放区引导线（平时隐藏，拖动时浮现） -->
+    <div class="zone zone-beam" aria-hidden="true"></div>
     <div class="zone zone-sill" aria-hidden="true"></div>
     <div class="zone zone-desk" aria-hidden="true"></div>
     <div class="zone zone-wall" aria-hidden="true"></div>
@@ -33,6 +33,7 @@
 
     <!-- 动态细节层 -->
     <span class="tilde" aria-hidden="true">~</span>
+    <span class="lamp-ambient" id="lamp-ambient" aria-hidden="true"></span>
     <span class="audio-glow" id="audio-glow" aria-hidden="true"></span>
     <span class="new-post-dot" id="new-post-dot" hidden aria-hidden="true"></span>
     <span class="bap-fx" id="bap-fx" aria-hidden="true"></span>

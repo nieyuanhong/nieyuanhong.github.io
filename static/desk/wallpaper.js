@@ -13,27 +13,30 @@
   const W = 640, H = 360;
   const isWebMode = () => IS_HTTP && document.documentElement.dataset.we !== 'true';
 
-  // 全部可摆放物件目录（包含拟物墙面挂钟 & 暖木控制挂牌，均可拖动与收进物品箱！）
+  // 全部可摆放物件目录（桌面物件全部支持放窗台；新增窗顶横梁藤蔓与风铃挂件）
   const ITEM_CATALOG = [
-    // 核心物件
+    // 核心物件（全部支持桌面或窗台自由摆放）
     { id: 'garden',    core: true,  defaultOn: true,  surface: 'desk-or-sill', w: 70,  h: 66,  ax: 33, ay: 62, dx: 239, dy: 232, zh: 'node_modules', en: 'node_modules' },
-    { id: 'coffee',    core: true,  defaultOn: true,  surface: 'desk',         w: 60,  h: 50,  ax: 33, ay: 44, dx: 291, dy: 280, zh: 'Java 咖啡',    en: 'Java Mug' },
+    { id: 'coffee',    core: true,  defaultOn: true,  surface: 'desk-or-sill', w: 60,  h: 50,  ax: 33, ay: 44, dx: 291, dy: 280, zh: 'Java 咖啡',    en: 'Java Mug' },
     { id: 'shell',     core: true,  defaultOn: true,  surface: 'desk-or-sill', w: 30,  h: 22,  ax: 14, ay: 18, dx: 316, dy: 306, zh: '小贝壳',       en: 'Shell' },
-    { id: 'lamp',      core: true,  defaultOn: true,  surface: 'desk',         w: 134, h: 144, ax: 72, ay: 128,dx: 578, dy: 262, zh: 'Ruby 台灯',    en: 'Ruby Lamp',
-      tipped: { w: 196, h: 116, ax: 158, ay: 72 } },
-    { id: 'library',   core: true,  defaultOn: true,  surface: 'desk',         w: 98,  h: 44,  ax: 54, ay: 38, dx: 584, dy: 304, zh: 'C/C++ 书堆',   en: 'C/C++ Books' },
-    { id: 'floppybox', core: false, defaultOn: true,  surface: 'desk',         w: 98,  h: 46,  ax: 44, ay: 42, dx: 154, dy: 282, zh: '软盘盒',       en: 'Floppy Box' },
-    // 拟物墙面组件（可自由拖动、可删除/收进物品箱，再通过长按任意物件 0.5s 找回！）
+    { id: 'lamp',      core: true,  defaultOn: true,  surface: 'desk-or-sill', w: 68,  h: 124, ax: 34, ay: 116,dx: 578, dy: 262, zh: 'Ruby 台灯',    en: 'Ruby Lamp',
+      tipped: { w: 132, h: 76, ax: 108, ay: 56 } },
+    { id: 'library',   core: true,  defaultOn: true,  surface: 'desk-or-sill', w: 98,  h: 44,  ax: 54, ay: 38, dx: 584, dy: 304, zh: 'C/C++ 书堆',   en: 'C/C++ Books' },
+    { id: 'floppybox', core: false, defaultOn: true,  surface: 'desk-or-sill', w: 98,  h: 46,  ax: 44, ay: 42, dx: 154, dy: 282, zh: '软盘盒',       en: 'Floppy Box' },
+    // 拟物墙面组件（可自由拖动、可收进物品箱）
     { id: 'clock',     core: false, widget: true, defaultOn: true,  surface: 'wall', w: 96, h: 42, ax: 48, ay: 42, dx: 578, dy: 56,  thumb: 'clock-icon',  zh: '木墙挂钟', en: 'Wall Clock' },
     { id: 'plaque',    core: false, widget: true, defaultOn: true,  surface: 'wall', w: 96, h: 44, ax: 48, ay: 44, dx: 578, dy: 106, thumb: 'plaque-icon', zh: '木墙挂牌', en: 'Wood Plaque' },
-    // 仓库精选小物
-    { id: 'switch',    core: false, defaultOn: false, surface: 'desk',         w: 78,  h: 46,  ax: 39, ay: 41, dx: 210, dy: 294, zh: 'Switch 掌机',  en: 'Switch' },
+    // 仓库精选小物（桌面/窗台 + 木墙便签 + 窗梁藤蔓与风铃）
+    { id: 'switch',    core: false, defaultOn: false, surface: 'desk-or-sill', w: 78,  h: 46,  ax: 39, ay: 41, dx: 210, dy: 294, zh: 'Switch 掌机',  en: 'Switch' },
     { id: 'duck',      core: false, defaultOn: false, surface: 'desk-or-sill', w: 34,  h: 34,  ax: 17, ay: 30, dx: 82,  dy: 286, zh: '小黄鸭',       en: 'Rubber Duck' },
-    { id: 'speaker',   core: false, defaultOn: false, surface: 'desk',         w: 42,  h: 52,  ax: 21, ay: 48, dx: 56,  dy: 274, zh: '复古音箱',     en: 'Speaker' },
+    { id: 'speaker',   core: false, defaultOn: false, surface: 'desk-or-sill', w: 42,  h: 52,  ax: 21, ay: 48, dx: 56,  dy: 274, zh: '复古音箱',     en: 'Speaker' },
     { id: 'ferris',    core: false, defaultOn: false, surface: 'desk-or-sill', w: 38,  h: 30,  ax: 19, ay: 27, dx: 132, dy: 232, zh: 'Rust 螃蟹',    en: 'Ferris' },
     { id: 'cactus',    core: false, defaultOn: false, surface: 'desk-or-sill', w: 32,  h: 40,  ax: 16, ay: 36, dx: 86,  dy: 232, zh: '小仙人掌',     en: 'Cactus' },
-    { id: 'soda',      core: false, defaultOn: false, surface: 'desk',         w: 24,  h: 34,  ax: 12, ay: 30, dx: 108, dy: 298, zh: '冰汽水',       en: 'Mint Soda' },
-    { id: 'note',      core: false, defaultOn: false, surface: 'wall',         w: 44,  h: 44,  ax: 22, ay: 40, dx: 540, dy: 152, zh: '木墙便签',     en: 'Wall Note' },
+    { id: 'soda',      core: false, defaultOn: false, surface: 'desk-or-sill', w: 24,  h: 34,  ax: 12, ay: 30, dx: 108, dy: 298, zh: '冰汽水',       en: 'Mint Soda' },
+    { id: 'note',      core: false, defaultOn: false, surface: 'wall',         w: 44,  h: 44,  ax: 22, ay: 40, dx: 538, dy: 148, zh: '木墙便签',     en: 'Wall Note' },
+    { id: 'vine-l',    core: false, defaultOn: true,  surface: 'beam',         w: 44,  h: 62,  ax: 22, ay: 0,  dx: 46,  dy: 10,  zh: '绿萝垂藤',     en: 'Hanging Vine' },
+    { id: 'vine-r',    core: false, defaultOn: true,  surface: 'beam',         w: 46,  h: 56,  ax: 23, ay: 0,  dx: 140, dy: 10,  zh: '小白花藤',     en: 'Blossom Vine' },
+    { id: 'chime',     core: false, defaultOn: true,  surface: 'beam',         w: 22,  h: 52,  ax: 11, ay: 0,  dx: 98,  dy: 10,  zh: '玻璃风铃',     en: 'Wind Chime' },
   ];
   const ITEM_MAP = new Map(ITEM_CATALOG.map(it => [it.id, it]));
 
@@ -147,6 +150,7 @@
   const state = {
     mounted: new Set(OBJECT_IDS),
     perch: 'monitor',
+    catPhase: 'idle',       // 'idle' | 'active' | 'dip' | 'lick' | 'done'
     lampPhase: 'upright',   // 'upright' | 'aim' | 'falling' | 'tipped'
     editing: false,
     viewingShared: false,
@@ -159,7 +163,7 @@
     syncedAt: '',
   };
 
-  let napTimer = null, lampTimer1 = null, lampTimer2 = null, mashTimer = null, roamTimer = null, toastTimer = null;
+  let napTimer = null, lampTimer1 = null, lampTimer2 = null, catActTimer1 = null, catActTimer2 = null, mashTimer = null, roamTimer = null, toastTimer = null;
   let history = [], histIdx = 0;
 
   const scene = $('#scene');
@@ -198,7 +202,7 @@
     if (id === 'clock' && !cfg.showClock) return false;
     if (id === 'plaque' && document.documentElement.dataset.we === 'true') return false;
     if (meta.core) return has(id);
-    if (id === 'floppybox') return cfg.showDecor && has('studio');
+    if (['floppybox', 'vine-l', 'vine-r', 'chime'].includes(id) && !cfg.showDecor && !state.editing) return false;
     if (meta.widget) return true;
     return has('studio') || state.editing;
   };
@@ -379,8 +383,11 @@
     if (!has('studio')) {
       return { x: Math.round(clamp(x, 30, W - 30)), y: Math.round(clamp(y, 44, H - 30)) };
     }
+    if (meta.surface === 'beam') {
+      return { x: Math.round(clamp(x, 24, 496)), y: 10 };
+    }
     if (meta.surface === 'wall') {
-      const minX = meta.widget ? 566 : 538;
+      const minX = meta.widget ? 566 : 534;
       const maxX = meta.widget ? 590 : 620;
       return { x: Math.round(clamp(x, minX, maxX)), y: Math.round(clamp(y, 46, 224)) };
     }
@@ -405,13 +412,13 @@
       left = 69.50; top = 58.60; w = 15.63; h = 23.33;
     } else if (state.perch === 'coffee') {
       const cf = state.layout.items.coffee;
-      w = 17.50; h = 23.33;
-      // 爪尖在 cat-coffee.png 局部 (89, 46)，咖啡杯口液面正中在 (cf.x, cf.y - 36)
-      if (cf.x >= 106) {
-        left = ((cf.x - 89) / W) * 100;
+      // 紧贴咖啡杯坐下（96x80 精灵），短胖猫爪精准搭进杯口液面 (局部 x=74, y=47 -> 咖啡杯口 cf.x, cf.y - 36)
+      w = 15.00; h = 22.22;
+      if (cf.x >= 96) {
+        left = ((cf.x - 74) / W) * 100;
       } else {
         catBtn.setAttribute('data-flip', '');
-        left = ((cf.x - 23) / W) * 100;
+        left = ((cf.x - 22) / W) * 100;
       }
       top = ((cf.y - 83) / H) * 100;
     } else if (state.perch === 'lamp') {
@@ -506,6 +513,9 @@
   function rest() {
     clearTimeout(napTimer);
     clearLampTimers();
+    clearTimeout(catActTimer1);
+    clearTimeout(catActTimer2);
+    state.catPhase = 'idle';
     scene.removeAttribute('data-awake');
     catBtn.removeAttribute('data-turned');
   }
@@ -537,6 +547,36 @@
     state.perch = target;
     if (target === 'monitor' || target === 'desk' || target === 'home') {
       wake();
+    } else if (target === 'coffee') {
+      // 单次自然蘸咖啡节奏：伸短爪蘸一下 (0.95s) -> 收爪吐舌舔两下 (1.6s) -> 满足眯眼端坐收尾！
+      state.catPhase = 'dip';
+      catActTimer1 = setTimeout(() => {
+        if (state.perch !== 'coffee') return;
+        state.catPhase = 'lick';
+        render();
+        catActTimer2 = setTimeout(() => {
+          if (state.perch !== 'coffee') return;
+          state.catPhase = 'done';
+          render();
+        }, 1600);
+      }, 950);
+    } else if (target === 'mouse') {
+      // 认真连拍 3 下鼠标后收手歪头观望
+      state.catPhase = 'active';
+      catActTimer1 = setTimeout(() => {
+        if (state.perch !== 'mouse') return;
+        state.catPhase = 'done';
+        render();
+      }, 2100);
+    } else if (target === 'keyboard') {
+      // 踩几秒敲出乱码后，心安理得在暖键盘上眯眼趴着休息
+      state.catPhase = 'active';
+      catActTimer1 = setTimeout(() => {
+        if (state.perch !== 'keyboard') return;
+        state.catPhase = 'done';
+        clearInterval(mashTimer);
+        render();
+      }, 4600);
     } else if (target === 'lamp') {
       // 3 拍喜剧打翻动画（总长 ~1.6s，清晰看清全过程！）
       if (state.lampPhase === 'tipped') {
@@ -861,6 +901,14 @@
       case 'ferris': showToast('🦀 cargo check: 0 errors, 1 borrow-checker hug.'); return;
       case 'cactus': showToast(t('🌵 浇水 +1 · 依然比 node_modules 省 4.8 GiB', '🌵 Watered +1 · still 4.8 GiB lighter than node_modules')); return;
       case 'soda':   showToast(t('🥤 嘶——咔嗒！气泡满格', '🥤 *psssht* Fizzy and ice cold')); return;
+      case 'vine-l': showToast(t('🌿 窗边绿萝随风轻轻晃了晃', '🌿 The hanging ivy sways gently')); return;
+      case 'vine-r': showToast(t('🌼 小白花藤散出一点淡淡青草味', '🌼 Tiny blossoms sway by the window')); return;
+      case 'chime': {
+        const el = propEls.get('chime');
+        if (el) { el.classList.remove('ringing'); void el.offsetWidth; el.classList.add('ringing'); }
+        showToast(t('🎐 叮铃—— 窗外吹过一阵微风', '🎐 *ting-a-ling* A gentle breeze passes'));
+        return;
+      }
       case 'note':
         $('#note-input').value = state.layout.noteText || '';
         openPanel('note-editor');
@@ -890,6 +938,9 @@
       case 'ferris': return t('Rust 小螃蟹手办 · 点击检查借用', 'Ferris crab · click for cargo check') + ' ' + holdTip;
       case 'cactus': return t('开花小仙人掌 · 点击浇水', 'Tiny cactus · click to water') + ' ' + holdTip;
       case 'soda':   return t('薄荷冰汽水 · 点击开罐', 'Mint soda · click to pop open') + ' ' + holdTip;
+      case 'vine-l': return t('绿萝垂藤 · 可沿窗顶横梁自由拖动', 'Hanging vine · drag along top beam') + ' ' + holdTip;
+      case 'vine-r': return t('小白花垂藤 · 可沿窗顶横梁自由拖动', 'Blossom vine · drag along top beam') + ' ' + holdTip;
+      case 'chime':  return t('日式玻璃风铃 · 点击轻摇', 'Glass wind chime · click to ring') + ' ' + holdTip;
       case 'note':   return (state.layout.noteText ? `📝 ${state.layout.noteText} · ` : '') + t('点击编辑便签', 'Click to edit note') + ' ' + holdTip;
       default: return labelOf(id);
     }
@@ -1079,14 +1130,18 @@
     el.style.top = (((slot.y - geom.ay) / H) * 100).toFixed(3) + '%';
     el.style.width = ((geom.w / W) * 100).toFixed(3) + '%';
     el.style.height = ((geom.h / H) * 100).toFixed(3) + '%';
-    el.style.zIndex = String(meta.surface === 'wall' ? (meta.widget ? 225 : 190) : Math.round(slot.y));
+    const z = meta.id === 'note' ? 272 : meta.surface === 'beam' ? 240 : meta.surface === 'wall' ? (meta.widget ? 225 : 220) : Math.round(slot.y);
+    el.style.zIndex = String(z);
   }
 
   function updateLampGlow() {
-    const glow = $('#audio-glow');
     const lp = state.layout.items.lamp;
-    glow.style.left = ((lp.x / W) * 100).toFixed(2) + '%';
-    glow.style.top = (((lp.y - 60) / H) * 100).toFixed(2) + '%';
+    const lx = ((lp.x / W) * 100).toFixed(2) + '%';
+    const ly = (((lp.y - 60) / H) * 100).toFixed(2) + '%';
+    const glow = $('#audio-glow');
+    const amb = $('#lamp-ambient');
+    glow.style.left = lx; glow.style.top = ly;
+    if (amb) { amb.style.left = lx; amb.style.top = ly; }
   }
 
   function renderPlaque() {
@@ -1167,8 +1222,9 @@
         const a = document.createElement('a');
         a.className = 'copy-btn';
         a.href = relUrl;
-        a.target = IS_EMBED ? '_top' : '_self';
-        a.textContent = t('阅读 →', 'Read →');
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = t('新页阅读 ↗', 'Read ↗');
         row.appendChild(a);
       } else {
         const btn = document.createElement('button');
@@ -1256,7 +1312,9 @@
     const lampOn = itemVisible('lamp');
     stage.toggleAttribute('data-noroom', !has('studio'));
     stage.toggleAttribute('data-nolamp', !lampOn);
+    stage.toggleAttribute('data-empty', !has('landscape'));
     scene.dataset.perch = has('cat') ? state.perch : '';
+    scene.dataset.catPhase = state.catPhase;
     scene.dataset.lampPhase = lampOn ? state.lampPhase : 'upright';
     scene.toggleAttribute('data-editing', state.editing);
     scene.toggleAttribute('data-empty', !has('landscape'));
@@ -1539,6 +1597,7 @@
     for (const id of ['switch', 'duck', 'speaker', 'ferris', 'cactus', 'soda', 'note']) state.layout.items[id].on = true;
   }
   if (pickParam('edit') === '1') setEditing(true);
+  if (pickParam('empty') === '1') state.mounted.delete('landscape');
   if (pickParam('cat')) setCatPerch(pickParam('cat'), false);
 
   render();
