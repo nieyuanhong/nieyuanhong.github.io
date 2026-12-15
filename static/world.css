@@ -67,6 +67,8 @@
   display:flex;align-items:flex-end;padding-bottom:4px;
   transition:opacity .32s steps(6)
 }
+#world:not([data-open]) .studio .tilde {color:var(--accent);border-bottom-color:var(--soft)}
+:root[data-theme=night] #world:not([data-open]) .studio .tilde {color:#6cc4b4;border-bottom-color:#3f6e78}
 .studio[data-noroom][data-empty] .tilde {opacity:.78}
 [data-perch=home] .cat {top:34%;left:68%;width:11%;height:28.9%}
 [data-perch=home][data-empty] .cat {top:32%;left:67%}

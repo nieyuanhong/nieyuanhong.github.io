@@ -25,3 +25,8 @@ timeZone = 'Asia/Shanghai'
 [outputs]
   home = ['html', 'rss']
   section = ['html']
+
+[markup.highlight]
+  noClasses = false
+  codeFences = true
+  guessSyntax = false
