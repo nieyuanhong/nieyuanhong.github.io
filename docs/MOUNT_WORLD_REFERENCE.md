@@ -17,7 +17,7 @@
 | `cat` | — | 橘猫（PID 9） | 占用显示器；可用 `pspsps` 挪位、`cat --sleep` 打盹、点击摸猫唤醒。卸载后不可见且不再占用设备。 |
 | `library` | — | 桌面精装书堆与首页文章架 | 卸载后隐藏首页文章列表（归档页与文章直链不受影响），敲 `man` 会提示手册库已卸载。 |
 | `coffee` | `java` | 印有 `JAVA` 的搪瓷咖啡杯与热气 | 卸载后报 `OutOfCoffeeError`，触发低咖啡因模式（CRT 变淡、光标与漂浮动画变慢）；重挂提示 `JVM warming up...`。 |
-| `lamp` | `ruby` | 多面切割红宝石台灯 | **夜间模式**下卸载会显著压暗房间与桌面亮度，仅保留 CRT 绿屏与窗外月光。 |
+| `lamp` | `ruby` | 直立柱黄铜台灯 + 钻石切割红宝石水晶灯体 | **夜间模式**下卸载会显著压暗房间与桌面亮度，仅保留 CRT 绿屏与窗外月光。 |
 | `garden` | `node_modules` / `node` / `npm` | 窗台绿植（花盆印绿色六边形） | 卸载提示 `Freed 4.8 GiB`；在 `df -h` 中显示占用 `4.8 GiB (node_modules)`。 |
 | `mouse` | — | 三模鼠标（支持翻转面板） | 点鼠标或敲 `mouse` 打开底部面板，支持切换 `usb` / `bt` / `2.4g` 与插拔 USB 接收器。 |
 | `python` | `cable` | 蓝黄双色像素小蛇鼠标线 | 仅在主机、鼠标都在且为有线模式时绘制；卸载会断开有线鼠标并提示 `ModuleNotFoundError: No module named 'cable'`。 |
@@ -52,6 +52,9 @@
 | `df` / `df -h` | 混搭单位磁盘占用表（`14.8 GiB`、`4.8 GiB`、`350 mL`、`5.2 kg`、`12 W`、`1 moon` 等） |
 | `mount -o ro ~/world` / `mount -o rw ~/world` | 切换只读 / 可写挂载；只读状态下拒绝一切装卸、拨开关和赶猫 |
 | `man` | 列出隐藏命令清单（卸载 `library` 后报找不到手册） |
+| `java` / `python` / `ruby` / `node` / `npm` / `lua` | 与桌面当前挂载状态联动的语言彩蛋（卸载后如 `lua` 返回 `lua: nil`、`java` 报 `OutOfCoffeeError`） |
+| `neofetch` / `uname` / `whoami` / `pwd` / `ls -la` / `echo` | 动态系统信息与权限列表（只读模式下 `ls -la` 全显示 `dr--r--r--`） |
+| `sudo` / `rm -rf /` / `vim` / `cd` | 常见终端本能输入的彩蛋回复 |
 | `mouse` / `mouse usb\|bt\|2.4g` | 翻转三模鼠标面板 / 切换连接模式 |
 | `receiver in\|out` | 插拔 2.4G 接收器 |
 

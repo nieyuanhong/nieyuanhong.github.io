@@ -124,7 +124,7 @@
       layer.toggleAttribute('data-off', !visible);
     }
     for (const button of $$('.pick')) {
-      button.hidden = !open || !has(button.dataset.pick);
+      button.hidden = !has(button.dataset.pick);
     }
     $('.steam').hidden = !has('coffee');
     cat.hidden = !has('cat');
@@ -175,6 +175,7 @@
       case 'mount': return t('查看挂载点', 'List mounts');
       case 'ls': return t('列出物件', 'List items');
       case 'df -h': return t('查看占用', 'Disk usage');
+      case 'neofetch': return t('查看系统信息', 'System info');
       case 'mount -o rw ~/world': return t('恢复可写', 'Remount rw');
       case 'help': return t('查看帮助', 'Show help');
     }
@@ -358,8 +359,70 @@
     if (verb === 'df' && (!arg || arg === '-h')) return say(dfReport(), 'mount -o ro ~/world');
     if (verb === 'man') {
       if (!has('library')) return say(t('找不到手册页（文章库已卸载）。', 'No manual entry (library unmounted).'), 'mount library', true);
-      return say(t('隐藏命令：df -h · mount -o ro ~/world · umount lua · umount java · umount ruby · cat coffee',
-        'Secret commands: df -h · mount -o ro ~/world · umount lua · umount java · umount ruby · cat coffee'), 'df -h');
+      return say(t('隐藏命令：df -h · neofetch · mount -o ro ~/world · java · ruby · python · node · lua · sudo · vim · rm -rf /',
+        'Easter eggs: df -h · neofetch · mount -o ro ~/world · java · ruby · python · node · lua · sudo · vim · rm -rf /'), 'neofetch');
+    }
+    if (verb === 'echo') return say(command.slice(4).trim() || '', 'help');
+    if (verb === 'sudo') {
+      return say(has('cat') ?
+        t('guest 不在 sudoers 名单中。已通知 PID 9（橘猫）。', 'guest is not in the sudoers file. PID 9 (cat) will be notified.') :
+        t('guest 不在 sudoers 名单中。', 'guest is not in the sudoers file.'), 'lsof', true);
+    }
+    if (verb === 'rm') {
+      return say(t('想得美。在文件系统博客里请文明使用 umount -a。',
+        'Nice try. Use umount -a like a civilized filesystem person.'), 'umount -a', true);
+    }
+    if (verb === 'java') {
+      return say(has('coffee') ?
+        t('openjdk 21 · 350 mL 热咖啡就绪（GC 停顿 0.4ms）。', 'openjdk 21 · 350 mL hot coffee ready (GC pause 0.4ms).') :
+        t('java: 未找到命令（OutOfCoffeeError：咖啡杯已卸载）。', 'java: command not found (OutOfCoffeeError: mug unmounted).'),
+        has('coffee') ? 'umount java' : 'mount java', !has('coffee'));
+    }
+    if (verb === 'python' || verb === 'python3') {
+      return say(has('python') ?
+        t('Python 3.14 · 正忙着当鼠标线传数据包。', 'Python 3.14 · currently busy carrying mouse packets.') :
+        t('python: 未找到命令（鼠标线小蛇已经溜走了）。', 'python: command not found (your mouse cable slithered away).'),
+        has('python') ? 'umount python' : 'mount python', !has('python'));
+    }
+    if (verb === 'ruby' || verb === 'irb') {
+      return say(has('lamp') ?
+        t('ruby 3.4 · 12W 红宝石水晶灯发光中（夜间模式卸载更明显）。', 'ruby 3.4 · 12W faceted gemstone lit (try night mode + umount ruby).') :
+        t('ruby: 未找到命令（屋里已经暗下来了）。', 'ruby: command not found (it’s dark in here).'),
+        has('lamp') ? 'umount ruby' : 'mount ruby', !has('lamp'));
+    }
+    if (verb === 'node' || verb === 'npm') {
+      return say(has('garden') ?
+        t('npm: 已往 ~/world/garden 塞入 48,291 个包（4.8 GiB）。', 'npm: added 48,291 packages (4.8 GiB) into ~/world/garden.') :
+        t('node: 盆栽已卸载，磁盘清净多了。', 'node: potted plant unmounted. Disk is peaceful again.'),
+        has('garden') ? 'umount node_modules' : 'mount node_modules', !has('garden'));
+    }
+    if (verb === 'lua') {
+      return say(has('lua') ?
+        t('Lua 5.4 · 正在窗外夜空轨道上运行。', 'Lua 5.4 · orbiting outside the window.') :
+        'lua: nil',
+        has('lua') ? 'umount lua' : 'mount lua', !has('lua'));
+    }
+    if (['vim', 'vi', 'nano', 'emacs'].includes(verb)) {
+      return say(t('你现在被困在 ' + verb + ' 里了。（开玩笑的，按 Esc 或输入 exit 就能退。）',
+        'You are now trapped in ' + verb + '. (Just kidding—press Esc or type exit.)'), 'help');
+    }
+    if (verb === 'neofetch' || verb === 'fastfetch') {
+      const mode = state.ro ? 'ro' : 'rw';
+      const themeName = isNight() ? t('夜间', 'Night') : t('白天', 'Day');
+      return say([
+        'OS:     MountOS 0.2 (' + mode + ')',
+        'Theme:  ' + themeName + (has('lamp') ? ' · Ruby ON' : ' · Ruby OFF'),
+        'Mounts: ' + state.mounted.size + '/' + objects.length + ' · Disks: ' + state.disks.size + '/' + disks.length,
+        'Cat:    ' + (has('cat') ? 'PID 9 @ ' + state.perch : 'unmounted')
+      ].join('\n'), 'df -h');
+    }
+    if (verb === 'uname') return say('MountOS 0.2 ~/world pixel-x86_64 GNU/Cat', 'neofetch');
+    if (verb === 'whoami') return say('guest', 'pwd');
+    if (verb === 'pwd') return say(state.mounted.size ? '/home/guest/world' : '/home/guest', 'ls');
+    if (verb === 'cd') return say(t('哪也不用去，所有东西都挂载在这里了。', 'Nowhere to go—everything you need is mounted right here.'), 'ls');
+    if (verb === 'll' || (verb === 'ls' && arg && arg.startsWith('-l'))) {
+      const perm = state.ro ? 'dr--r--r--' : 'drwxr-xr-x';
+      return say(objects.filter(has).map(id => perm + '  guest  ' + id).join('\n') || 'total 0', 'df -h');
     }
     if (extra.length) return say(t('一次只能操作一个挂载点。', 'One mount at a time.'), 'help', true);
     switch (verb) {
@@ -463,7 +526,7 @@
   }
 
   const targets = [...objects, ...Object.keys(aliases), ...disks, '-a', '~/world', '~/library', ...objects.map(n => '~/world/' + n)];
-  const completions = ['mount','umount','pspsps','lsof','ls','ps','df -h','man','cat --sleep','cat coffee','cat node_modules','cat ruby','cat shell','cat lua','mount -o ro ~/world','mount -o rw ~/world','help','clear','exit','reboot',
+  const completions = ['mount','umount','pspsps','lsof','ls','ls -la','ps','df -h','neofetch','man','java','python','ruby','node','npm install','lua','whoami','uname -a','pwd','sudo','vim','rm -rf /','cat --sleep','cat coffee','cat node_modules','cat ruby','cat shell','cat lua','mount -o ro ~/world','mount -o rw ~/world','help','clear','exit','reboot',
     ...modes.map(mode => 'mouse ' + mode), 'receiver in','receiver out',
     ...targets.flatMap(name => ['mount ' + name, 'umount ' + name])];
   input.addEventListener('keydown', event => {
@@ -498,7 +561,10 @@
     button.setAttribute('aria-label', action(button.dataset.run));
   }
   for (const button of $$('[data-run],.switch,#accessory,#suggestion')) {
-    button.addEventListener('click', () => execute(button.dataset.run));
+    button.addEventListener('click', () => {
+      if (button.classList.contains('pick') && !open) enter(!touch.matches);
+      execute(button.dataset.run);
+    });
   }
   // 手机先看画面；只有明确点键盘或输入框才需要软键盘。
   const touch = matchMedia('(pointer: coarse), (max-width: 790px)');

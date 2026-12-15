@@ -6,11 +6,11 @@
       <span class="layer{{ if eq . "grid" }} grid{{ end }}" data-part="{{ . }}" style="--day:url('{{ printf "art/world/%s.png" . | relURL }}');--night:url('{{ printf "art/world/%s-night.png" . | relURL }}')"></span>
       {{ end }}
       <span class="steam"></span>
-      {{ range slice "garden" "coffee" "lamp" "library" }}
-      <button type="button" class="pick" data-pick="{{ . }}" disabled hidden></button>
+      {{ range slice (slice "garden" "node_modules (4.8 GiB) · 点一下卸载" "node_modules (4.8 GiB) · click to unmount") (slice "coffee" "Java 咖啡 · 点一下卸载" "Java coffee · click to unmount") (slice "lamp" "Ruby 钻石台灯 · 点一下关灯" "Ruby crystal lamp · click to unmount") (slice "library" "文章库 · 点一下收起" "Library · click to unmount") }}
+      <button type="button" class="pick" data-pick="{{ index . 0 }}" title="{{ if $zh }}{{ index . 1 }}{{ else }}{{ index . 2 }}{{ end }}" disabled></button>
       {{ end }}
-      <button type="button" class="shell-prop" disabled aria-label="{{ if $zh }}贝壳终端（Shell）{{ else }}Shell terminal{{ end }}"></button>
-      <button type="button" class="screen" disabled aria-label="{{ if $zh }}打开 MountOS 终端{{ else }}Open MountOS terminal{{ end }}"><span class="terminal"></span></button>
+      <button type="button" class="shell-prop" title="{{ if $zh }}Shell 贝壳 · 点一下打开终端{{ else }}Shell · click to open terminal{{ end }}" disabled aria-label="{{ if $zh }}贝壳终端（Shell）{{ else }}Shell terminal{{ end }}"></button>
+      <button type="button" class="screen" title="{{ if $zh }}CRT 终端 · 点一下进入 MountOS{{ else }}CRT · click to open MountOS{{ end }}" disabled aria-label="{{ if $zh }}打开 MountOS 终端{{ else }}Open MountOS terminal{{ end }}"><span class="terminal"></span></button>
       <button type="button" class="drive" disabled
           data-eject="{{ if $zh }}弹出软盘，卸载窗外的山{{ else }}Eject the disk and unmount the mountains{{ end }}"
           data-insert="{{ if $zh }}插入软盘，挂载窗外的山{{ else }}Insert the disk and mount the mountains{{ end }}"
@@ -26,7 +26,7 @@
       <h1>mount <span>~/world</span></h1>
       <p>{{ with site.Params.github }}{{ if $zh }}你好，我是 {{ else }}Hi, I'm {{ end }}{{ . }}{{ if $zh }}。{{ else }}.{{ end }}<br>{{ end }}{{ if $zh }}我在 Windows 和 Linux 上开发文件系统。<br>有些结论，值得再跑一遍。{{ else }}I build file systems for Windows and Linux.<br>Some results are worth a second run.{{ end }}</p>
       <div class="social">
-        <button class="launch" type="button" aria-controls="shell" hidden><b aria-hidden="true">&gt;_</b> {{ if $zh }}打开终端{{ else }}Terminal{{ end }}</button>
+        <button class="launch" type="button" aria-controls="shell" hidden><b aria-hidden="true">&gt;_</b> {{ if $zh }}试着拆掉房间{{ else }}try umount{{ end }}</button>
         {{ with site.Params.github }}<a href="https://github.com/{{ . }}">{{ partial "icon" "git" }} GitHub</a>{{ else }}<a href="{{ (site.GetPage "/about").RelPermalink }}">{{ if $zh }}关于我{{ else }}About me{{ end }} {{ partial "icon" "arrow" }}</a>{{ end }}
         <a href="{{ (site.Home.OutputFormats.Get "rss").RelPermalink }}">{{ partial "icon" "rss" }} RSS</a>
       </div>

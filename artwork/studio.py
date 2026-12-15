@@ -323,51 +323,110 @@ def mouse():
 
 
 def lamp():
-    # 双段支臂灯
-    metal=c('2a5350','213645')
-    side=c('538678','456065')
-    bright=c('9cba7b','e9a855')
-    oval(722,168,52,8,c('995846','47293a'))
-    roundbox(726,163,46,10,4,ink)
-    roundbox(728,164,42,7,3,metal)
-    box(731,164,35,2,bright)
-    box(743,155,12,11,ink)
-    box(745,156,7,8,side)
-    for arm in [[(747,157),(771,110),(720,63)],[(753,159),(778,109),(727,61)]]:
-        line(arm,ink,6)
-        line(arm,metal,3)
-        line(arm,bright,1)
-    for x,y in [(749,156),(775,109),(722,62)]:
-        oval(x-6,y-6,13,13,ink)
-        oval(x-4,y-4,9,9,metal)
-        oval(x-3,y-3,6,6,side)
-        box(x-1,y-1,3,3,wood4)
-    line([725,57,709,76],ink,12)
-    line([725,58,709,76],side,7)
-    # Ruby 多面切割红宝石灯罩
-    ruby_dark=c('7d1d34','5c142a')
-    ruby_mid=c('c42b48','d62d4d')
-    ruby_lit=c('ee5f79','ff6b84')
-    ruby_glint=c('ffccd5','ffdbe2')
-    poly([687,74,701,64,711,64,724,74,725,87,723,100,720,103,677,82,677,79],ink)
-    poly([688,76,701,66,710,66,722,75,723,88,720,99,680,80],ruby_mid)
-    # 右侧暗切面
-    poly([709,66,722,75,723,88,720,99,707,93,711,78],ruby_dark)
-    # 左侧高光切面与顶部菱形冠面
-    poly([683,78,701,66,708,66,702,77,694,85],ruby_lit)
-    poly([697,68,707,68,711,76,701,78],ruby_lit)
-    line([684,77,700,67,708,66],ruby_glint,2)
-    line([701,66,702,77,707,93],ruby_dark,1)
-    line([710,66,712,77,722,87],ruby_glint,1)
-    line([718,74,720,86,718,91],ink,2)
-    poly([682,81,717,99,715,102,703,100,686,91,679,84],wood4)
-    line([679,80,720,101],c('d97a54','ff9e5e'),3)
-    oval(688,85,16,13,c('e5a080','ffe6b8'))
-    oval(691,86,11,9,c('ffe8c2','fffbe0'))
+    # 直立柱黄铜台灯 + 钻石切割红宝石水晶灯体（Ruby 经典宝石切面）
+    cx = 746
+    brass_dark = c('5b4534', '3a2a2f')
+    brass_mid = c('a97d49', '7e593e')
+    brass_lit = c('f0c97a', 'dba55c')
+    # 沿用 Ruby 官方红宝石色阶：深酒红 → 经典猩红 → 亮宝石红 → 粉珊瑚高光
+    ruby_deep = c('7e110b', '5a0c14')
+    ruby_dark = c('a81b18', '8a141b')
+    ruby_mid = c('cf251f', 'd92323')
+    ruby_bright = c('e62923', 'f23d38')
+    ruby_lit = c('f67568', 'ff7a6b')
+    ruby_glint = c('fcb19d', 'ffd0c2')
+
+    # 桌面阴影与阶梯式复古黄铜底座
+    oval(cx - 24, 167, 48, 9, c('995846', '47293a'))
+    roundbox(cx - 20, 161, 40, 11, 4, ink)
+    roundbox(cx - 18, 162, 36, 8, 3, brass_dark)
+    box(cx - 16, 162, 32, 4, brass_mid)
+    box(cx - 14, 162, 18, 2, brass_lit)
+    roundbox(cx - 11, 156, 22, 8, 3, ink)
+    roundbox(cx - 9, 157, 18, 6, 2, brass_mid)
+    box(cx - 7, 157, 10, 2, brass_lit)
+
+    # 细直立黄铜灯柱 + 装饰环 + 复古拉绳小开关
+    box(cx - 4, 115, 8, 43, ink)
+    box(cx - 2, 116, 4, 41, brass_mid)
+    box(cx - 2, 116, 1, 41, brass_lit)
+    box(cx + 1, 116, 1, 41, brass_dark)
+    for ry in (125, 149):
+        box(cx - 5, ry, 10, 4, ink)
+        box(cx - 4, ry + 1, 8, 2, brass_mid)
+        box(cx - 3, ry + 1, 4, 1, brass_lit)
+
+    # 拉绳小开关（从宝石托座右侧垂下）
+    for py in range(119, 134, 2):
+        box(cx + 9, py, 1, 1, ink)
+        box(cx + 9, py + 1, 1, 1, brass_lit)
+    box(cx + 7, 133, 5, 6, ink)
+    box(cx + 8, 134, 3, 4, brass_mid)
+    box(cx + 8, 134, 1, 2, brass_lit)
+
+    # 经典钻石切割红宝石（宽冠腰 y=80 + 平顶台面 y=65 + 向下收尖亭部 y=116）
+    y_top, y_mid, y_tip = 65, 80, 116
+    # 2px 外描边轮廓
+    poly([
+        (cx - 17, y_top - 2), (cx + 17, y_top - 2),
+        (cx + 30, y_mid), (cx + 2, y_tip + 2),
+        (cx - 2, y_tip + 2), (cx - 30, y_mid),
+    ], ink)
+    # 宝石内部底色
+    poly([
+        (cx - 16, y_top), (cx + 16, y_top),
+        (cx + 28, y_mid), (cx, y_tip),
+        (cx - 28, y_mid),
+    ], ruby_mid)
+
+    # 1) 上半部冠面（四个斜切梯形/三角形切面）
+    # 左肩亮粉珊瑚切面
+    poly([(cx - 16, y_top), (cx - 8, y_top), (cx - 13, y_mid), (cx - 28, y_mid)], ruby_glint)
+    # 中央偏左亮冠面（平顶台面主反光）
+    poly([(cx - 8, y_top), (cx + 8, y_top), (cx + 12, y_mid), (cx - 13, y_mid)], ruby_lit)
+    # 冠面中央三角形折光（经典钻石 W 形棱线）
+    poly([(cx - 8, y_top), (cx + 8, y_top), (cx, y_mid)], ruby_bright)
+    # 右肩深红切面
+    poly([(cx + 8, y_top), (cx + 16, y_top), (cx + 28, y_mid), (cx + 12, y_mid)], ruby_dark)
+
+    # 2) 下半部亭部（宽腰向下收尖，典型三/五瓣钻石切面）
+    # 左侧亭面（亮红）
+    poly([(cx - 28, y_mid), (cx - 13, y_mid), (cx, y_tip)], ruby_bright)
+    # 中央大三角亭面（最通透的核心切面；夜间透出暖金红光芯）
+    poly([(cx - 13, y_mid), (cx + 12, y_mid), (cx, y_tip)], ruby_lit if night else ruby_mid)
     if night:
-        glow(698,92,76,76,'#ff6e54',.42)
-        glow(692,155,97,60,'#f8882c',.42)
-        glow(697,93,27,24,'#ffcf96',.68)
+        poly([(cx - 8, y_mid + 2), (cx + 8, y_mid + 2), (cx, y_tip - 5)], '#ffbb94')
+        poly([(cx - 4, y_mid + 4), (cx + 4, y_mid + 4), (cx, y_tip - 12)], '#ffebd2')
+    # 右侧亭面（深酒红暗面，拉出立体宝石折光）
+    poly([(cx + 12, y_mid), (cx + 28, y_mid), (cx, y_tip)], ruby_deep)
+    # 右下细分折光小三角
+    poly([(cx + 12, y_mid), (cx + 20, y_mid), (cx, y_tip)], ruby_dark)
+
+    # 3) 锐利的钻石棱线与星芒反光
+    line([(cx - 28, y_mid), (cx + 28, y_mid)], ruby_glint, 1)
+    line([(cx - 15, y_top), (cx + 15, y_top)], '#ffe4dc', 1)
+    line([(cx - 8, y_top), (cx - 13, y_mid), (cx, y_tip)], ruby_glint, 1)
+    line([(cx + 8, y_top), (cx + 12, y_mid), (cx, y_tip)], ruby_deep, 1)
+    line([(cx - 8, y_top), (cx, y_mid), (cx + 8, y_top)], '#ffd8ce', 1)
+    # 左上冠面十字星芒闪光
+    box(cx - 17, y_top + 6, 2, 2, '#fff8f6')
+    box(cx - 16, y_top + 3, 1, 8, '#fff8f6')
+    box(cx - 20, y_top + 7, 8, 1, '#fff8f6')
+
+    # 4) 承托宝石尖端的黄铜三爪灯托（把钻石稳稳接在直立灯柱上）
+    poly([(cx - 10, 111), (cx + 10, 111), (cx + 6, 119), (cx - 6, 119)], ink)
+    poly([(cx - 8, 112), (cx + 8, 112), (cx + 5, 118), (cx - 5, 118)], brass_mid)
+    box(cx - 7, 112, 7, 2, brass_lit)
+    # 左右小金属卡爪抱住宝石底侧
+    line([(cx - 10, 111), (cx - 12, 106)], ink, 3)
+    line([(cx - 10, 111), (cx - 11, 107)], brass_lit, 1)
+    line([(cx + 10, 111), (cx + 12, 106)], ink, 3)
+    line([(cx + 10, 111), (cx + 11, 107)], brass_mid, 1)
+
+    if night:
+        glow(cx, 88, 76, 68, '#ff454a', .40)
+        glow(cx - 6, 148, 104, 68, '#f8882c', .42)
+        glow(cx, 88, 28, 24, '#ffd4b8', .66)
 
 def manuals():
     # 精装手册，书脊朝外。封面、书页与封底采用同一投影，
@@ -612,7 +671,7 @@ def studio():
     window(); desk()
 
 def light():
-    if night: glow(690,148,161,123,'#ec681c',.42)
+    if night: glow(738,148,150,120,'#ec681c',.38)
     lamp()
 
 def machine():

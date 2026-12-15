@@ -40,7 +40,7 @@
 .studio button {position:absolute}
 [data-pick=garden] {left:46%;top:35%;width:9%;height:28%}
 [data-pick=coffee] {left:53%;top:64%;width:8%;height:21%}
-[data-pick=lamp] {left:84%;top:22%;width:14%;height:53%}
+[data-pick=lamp] {left:88.5%;top:26%;width:9.5%;height:49%}
 [data-pick=library] {left:88.5%;top:77%;width:10.5%;height:18%}
 .shell-prop {left:59%;top:86%;width:3.8%;height:9.5%}
 .studio:has(.shell-prop:is(:hover,:focus-visible)) [data-part=shell] {filter:brightness(1.22)}
@@ -78,7 +78,7 @@
 
 .studio :is(.grid,.cat,.drive,.terminal,.cartridge,.steam),
 .studio ::before,.studio ::after,.studio::before,.studio::after {position:absolute;display:block}
-.studio button:enabled {pointer-events:auto;touch-action:manipulation}
+.studio button:enabled {pointer-events:auto;touch-action:manipulation;cursor:pointer}
 .studio button:disabled {cursor:default}
 .grid {
   mask:url("art/tiles.png") 0 0/1300% 100% no-repeat
