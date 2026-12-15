@@ -27,6 +27,7 @@
       <p>{{ with site.Params.github }}{{ if $zh }}你好，我是 {{ else }}Hi, I'm {{ end }}{{ . }}{{ if $zh }}。{{ else }}.{{ end }}<br>{{ end }}{{ if $zh }}我在 Windows 和 Linux 上开发文件系统。<br>有些结论，值得再跑一遍。{{ else }}I build file systems for Windows and Linux.<br>Some results are worth a second run.{{ end }}</p>
       <div class="social">
         <button class="launch" type="button" aria-controls="shell" hidden><b aria-hidden="true">&gt;_</b> {{ if $zh }}试着拆掉房间{{ else }}try umount{{ end }}</button>
+        <button class="launch-desk" type="button" id="open-desk" hidden>{{ if $zh }}全屏书桌{{ else }}Full desk{{ end }}</button>
         {{ with site.Params.github }}<a href="https://github.com/{{ . }}">{{ partial "icon" "git" }} GitHub</a>{{ else }}<a href="{{ (site.GetPage "/about").RelPermalink }}">{{ if $zh }}关于我{{ else }}About me{{ end }} {{ partial "icon" "arrow" }}</a>{{ end }}
         <a href="{{ (site.Home.OutputFormats.Get "rss").RelPermalink }}">{{ partial "icon" "rss" }} RSS</a>
       </div>
@@ -35,6 +36,7 @@
       <div class="shell-bar">
         <strong>MountOS</strong>
         <span class="total" hidden>{{ if $zh }}物件{{ else }}Items{{ end }} <span id="count"></span></span>
+        <button type="button" id="shell-open-desk">{{ if $zh }}全屏书桌{{ else }}Full desk{{ end }}</button>
         <button type="button" class="mount-toggle" aria-expanded="false" aria-controls="mounts">{{ if $zh }}挂载表{{ else }}Mounts{{ end }}</button>
         <button type="button" data-run="help" aria-label="{{ if $zh }}命令帮助{{ else }}Help{{ end }}">help</button>
         <button type="button" class="close-shell" aria-label="{{ if $zh }}退出并还原{{ else }}Exit and restore{{ end }}">×</button>
@@ -70,4 +72,5 @@
     </div>
     {{ partial "mouse" .page }}
   </div>
+  <div id="desk-modal" hidden role="dialog" aria-modal="true" aria-label="{{ if $zh }}全屏互动书桌{{ else }}Fullscreen interactive desk{{ end }}"></div>
 </section>

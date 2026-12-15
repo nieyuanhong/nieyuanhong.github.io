@@ -479,6 +479,7 @@
         state.receiver = arg === 'in';
         return say(mouseStatus(), state.receiver ? 'mouse 2.4g' : 'receiver in');
       case 'reboot': return change('-a', true);
+      case 'desk': return openDesk('1');
       case 'clear': return log.replaceChildren();
       case 'help':
         return say('ls · df -h · man · mount · lsof · pspsps · mouse\nmount <name> / umount <name> · mount -o ro|rw ~/world\n' +
@@ -591,9 +592,66 @@
   drive.addEventListener('click', () => execute(has('landscape') ? 'umount landscape' : 'mount landscape'));
   cat.addEventListener('click', () => open ? execute('pspsps') : wake());
 
+  // 懒加载全屏互动书桌覆盖层（平时零 iframe，打开才挂载，关闭即销毁）
+  const deskModal = $('#desk-modal');
+  function openDesk(mode = '1') {
+    if (!deskModal) return;
+    const lang = document.documentElement.lang === 'en' ? 'en' : 'zh';
+    const theme = isNight() ? 'night' : 'day';
+    const hash = new URLSearchParams({ embed: '1', lang, theme });
+    if (mode === 'showcase') hash.set('showcase', '1');
+    if (mode === 'edit') hash.set('edit', '1');
+    const frame = document.createElement('iframe');
+    frame.src = '/desk/#' + hash.toString();
+    frame.title = 'mount ~/world';
+    frame.allow = 'clipboard-write';
+    deskModal.replaceChildren(frame);
+    deskModal.hidden = false;
+    document.documentElement.style.overflow = 'hidden';
+    frame.addEventListener('load', () => { try { frame.focus(); } catch {} });
+  }
+  function closeDesk() {
+    if (!deskModal || deskModal.hidden) return;
+    deskModal.hidden = true;
+    deskModal.replaceChildren();
+    document.documentElement.style.overflow = '';
+    const sp = new URLSearchParams(location.search);
+    if (sp.has('desk')) {
+      sp.delete('desk');
+      const next = location.pathname + (sp.toString() ? '?' + sp.toString() : '') + location.hash;
+      try { history.replaceState(null, '', next); } catch {}
+    }
+  }
+  window.addEventListener('message', event => {
+    if (event.origin !== location.origin || !event.data) return;
+    if (event.data.type === 'mount-world:close') closeDesk();
+    if (event.data.type === 'mount-world:theme' && (event.data.theme === 'day' || event.data.theme === 'night')) {
+      document.documentElement.dataset.theme = event.data.theme;
+      const tb = $('#theme');
+      if (tb) tb.setAttribute('aria-pressed', String(event.data.theme === 'night'));
+      try { localStorage.setItem('theme', event.data.theme); } catch {}
+    }
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && deskModal && !deskModal.hidden) closeDesk();
+  });
+
   $('.launch').hidden = false;
+  const openDeskBtn = $('#open-desk');
+  if (openDeskBtn) {
+    openDeskBtn.hidden = false;
+    openDeskBtn.addEventListener('click', () => openDesk('1'));
+  }
+  const shellDeskBtn = $('#shell-open-desk');
+  if (shellDeskBtn) shellDeskBtn.addEventListener('click', () => openDesk('1'));
+
   for (const button of $$('.studio button')) button.disabled = false;
   resume();
   if (open) enter();
   else render();
+
+  const deskParam = new URLSearchParams(location.search).get('desk');
+  if (deskParam && deskParam !== '0' && deskParam !== 'false') {
+    openDesk(deskParam);
+  }
 })();

@@ -4,7 +4,7 @@
   min-height:min(29vw,510.4px);background:var(--sky)
 }
 .hero .wrap {padding-block:30px;pointer-events:none}
-.hero :is(h1,p,a,.launch) {pointer-events:auto}
+.hero :is(h1,p,a,.launch,.launch-desk) {pointer-events:auto}
 .studio {
   position:absolute;z-index:-1;right:0;bottom:0;width:min(100%,1760px);height:100%;
   isolation:isolate;
@@ -181,6 +181,15 @@ html[lang=en] .hero p {line-height:1.65}
 }
 .launch b {font:700 16px/1 var(--mono);letter-spacing:-.08em}
 .launch:hover {color:var(--bg);filter:brightness(1.12)}
+.launch-desk {
+  display:flex;align-items:center;padding:7px 12px;border-radius:6px;font-size:14px;
+  border:1px solid var(--accent);color:var(--accent);background:var(--bg)
+}
+.launch-desk:hover {background:var(--accent);color:var(--bg)}
+#desk-modal {
+  position:fixed;inset:0;z-index:9999;background:#0e1c28;
+}
+#desk-modal iframe {width:100%;height:100%;border:0;display:block}
 #world {--console:#0e212c;--mint:#93f3c4;--line:#33505c}
 #world[data-open] .hero {background:var(--console);min-height:clamp(292px,29vw,510px)}
 [data-open] .studio {height:auto;aspect-ratio:800/232}
@@ -316,7 +325,7 @@ html[lang=en] .hero p {line-height:1.65}
   [data-open] .hero::before {display:none}
   #shell {margin:0;width:89%;padding:6px 0;height:278px}
   .shell-bar {padding:0;gap:0}
-  #shell button,#mounts .switch,#shell #suggestion,.hero .launch {min-height:44px}
+  #shell button,#mounts .switch,#shell #suggestion,.hero .launch,.hero .launch-desk {min-height:44px}
   #shell .close-shell {min-width:44px}
   #shell input {height:44px}
   .studio .tilde {left:50%;right:5%;font-size:15px}

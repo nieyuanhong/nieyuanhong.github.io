@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>mount ~/world — Interactive Pixel Wallpaper</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage" aria-label="mount ~/world interactive desktop">
+  <div class="wing wing-left" aria-hidden="true"></div>
+  <div class="scene" id="scene" data-perch="monitor">
+    <!-- 固定环境像素层（640x360） -->
+    <div class="layer" data-part="landscape" style="--day:url('art/landscape.png');--night:url('art/landscape-night.png')"></div>
+    <div class="layer" data-part="lua" style="--day:url('art/lua.png');--night:url('art/lua-night.png')"></div>
+    <div class="layer grid" data-part="grid" style="--day:url('art/grid.png');--night:url('art/grid-night.png')"></div>
+    <div class="layer" data-part="studio" style="--day:url('art/studio.png');--night:url('art/studio-night.png')"></div>
+    <div class="layer" data-part="decor-top" style="--day:url('art/decor-top.png');--night:url('art/decor-top-night.png')"></div>
+    <div class="layer layer-machine" data-part="machine" style="--day:url('art/machine.png');--night:url('art/machine-night.png')"></div>
+    <div class="layer layer-cable" data-part="cable" style="--day:url('art/cable.png');--night:url('art/cable-night.png')"></div>
+    <div class="layer layer-mouse" data-part="mouse" style="--day:url('art/mouse.png');--night:url('art/mouse-night.png')"></div>
+
+    <!-- 整理模式摆放区引导线（平时隐藏，拖动时浮现） -->
+    <div class="zone zone-sill" aria-hidden="true"></div>
+    <div class="zone zone-desk" aria-hidden="true"></div>
+    <div class="zone zone-wall" aria-hidden="true"></div>
+
+    <!-- 自由摆放独立物件容器（按 y 坐标自动排前后遮挡 z-index） -->
+    <div class="props-layer" id="props-layer"></div>
+
+    <!-- 动态细节层 -->
+    <span class="tilde" aria-hidden="true">~</span>
+    <span class="audio-glow" id="audio-glow" aria-hidden="true"></span>
+    <span class="new-post-dot" id="new-post-dot" hidden aria-hidden="true"></span>
+
+    <!-- 右上木墙极简像素挂钟 -->
+    <aside class="wall-clock" id="wall-clock" aria-label="Clock">
+      <div class="clock-time" id="clock-time">00:00</div>
+      <div class="clock-sub"><span id="clock-date">---</span> · <span id="clock-mounts">12/12</span></div>
+    </aside>
+
+    <!-- 固定主机/鼠标/猫交互热区 -->
+    <button class="hotspot cat" type="button" id="cat-btn" data-key="cat"></button>
+    <button class="hotspot screen" type="button" id="screen-btn" data-key="screen">
+      <span class="terminal" aria-hidden="true"></span>
+      <span class="cat-mash" id="cat-mash" aria-hidden="true"></span>
+    </button>
+    <button class="hotspot drive" type="button" id="drive-btn" data-key="drive">
+      <span class="cartridge" aria-hidden="true"></span>
+    </button>
+    <button class="hotspot keyboard" type="button" id="kbd-btn" data-key="keyboard"></button>
+    <button class="hotspot mouse-pad" type="button" id="mouse-btn" data-key="mouse"></button>
+
+    <!-- 空世界快捷恢复按钮 -->
+    <button class="void-rescue" id="void-rescue" type="button" hidden>
+      <span>&gt;_</span> <code id="void-rescue-text">mount ~/world</code>
+    </button>
+  </div>
+  <div class="wing wing-right" aria-hidden="true"></div>
+
+  <!-- 整理书桌模式顶栏 + 底部物品箱（默认隐藏，避免平时桌面误触） -->
+  <div class="edit-bar" id="edit-bar" hidden>
+    <span class="edit-label" id="edit-label"></span>
+    <div class="edit-actions">
+      <button type="button" id="share-layout-btn"></button>
+      <button type="button" id="import-toggle-btn"></button>
+      <button type="button" id="reset-layout-btn"></button>
+      <button type="button" class="edit-done" id="edit-done-btn"></button>
+    </div>
+    <form class="import-row" id="import-row" hidden>
+      <input type="text" id="import-input" spellcheck="false" autocomplete="off">
+      <button type="submit" id="import-apply-btn"></button>
+    </form>
+  </div>
+
+  <section class="inventory-dock" id="inventory-dock" hidden aria-label="Item Inventory">
+    <div class="dock-list" id="dock-list"></div>
+  </section>
+
+  <!-- 底部极轻悬停提示条 & 复制/互动吐司 -->
+  <div class="hint-pill" id="hint-pill" aria-live="polite"></div>
+  <div class="toast" id="toast" aria-live="polite"></div>
+
+  <!-- 木墙便利贴编辑小卡片 -->
+  <section class="panel note-editor" id="note-editor" hidden aria-label="Wall Sticky Note">
+    <div class="panel-bar">
+      <strong class="panel-title" id="note-ed-title"></strong>
+      <button type="button" class="close-btn" data-close="note-editor" aria-label="Close">×</button>
+    </div>
+    <form id="note-form">
+      <input type="text" id="note-input" maxlength="48" autocomplete="off">
+      <button type="submit" id="note-save-btn"></button>
+    </form>
+  </section>
+
+  <!-- MountOS 极简浮窗终端 -->
+  <section class="panel" id="shell-panel" hidden aria-label="MountOS Terminal">
+    <div class="panel-bar">
+      <strong class="panel-title">MountOS 0.2</strong>
+      <span class="panel-total" id="mount-total" hidden>12/12</span>
+      <button type="button" id="arrange-open-btn" class="bar-btn"></button>
+      <button type="button" id="mounts-toggle" class="bar-btn" aria-expanded="false"></button>
+      <button type="button" id="restore-all" class="bar-btn"></button>
+      <button type="button" class="close-btn" data-close="shell-panel" aria-label="Close">×</button>
+    </div>
+
+    <div class="console-body" id="console-body">
+      <div class="transcript" id="transcript" aria-live="polite"></div>
+      <div class="quick-chips" id="quick-chips">
+        <button type="button" data-run="pspsps">pspsps</button>
+        <button type="button" data-run="java">java</button>
+        <button type="button" data-run="ruby">ruby</button>
+        <button type="button" data-run="python">python</button>
+        <button type="button" data-run="node">node</button>
+        <button type="button" data-run="lua">lua</button>
+        <button type="button" data-run="df -h">df -h</button>
+        <button type="button" data-run="neofetch">neofetch</button>
+      </div>
+      <form id="cmd-form" autocomplete="off">
+        <label for="cmd-input">$</label>
+        <input id="cmd-input" type="text" spellcheck="false" autocomplete="off">
+        <button type="submit" aria-label="Run">↵</button>
+      </form>
+      <button type="button" class="suggestion" id="suggestion" data-run="umount machine">
+        <span></span><code>umount machine</code>
+      </button>
+    </div>
+
+    <div class="mounts-body" id="mounts-body" hidden>
+      <div class="parts-grid" id="parts-grid"></div>
+      <div class="mount-actions">
+        <button type="button" id="umount-all-btn" data-run="umount -a"></button>
+        <button type="button" id="flip-mouse-btn" data-run="mouse"></button>
+        <button type="button" id="ro-toggle-btn"></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 桌边精装手记卡片 -->
+  <section class="panel notes-panel" id="notes-panel" hidden aria-label="Field Notes">
+    <div class="panel-bar">
+      <strong class="panel-title" id="notes-title"></strong>
+      <button type="button" id="notes-arrange-btn" class="bar-btn"></button>
+      <button type="button" id="umount-library-btn" class="bar-btn" data-run="umount library"></button>
+      <button type="button" class="close-btn" data-close="notes-panel" aria-label="Close">×</button>
+    </div>
+    <p class="notes-sub" id="notes-sub"></p>
+    <div class="notes-list" id="notes-list"></div>
+    <div class="notes-foot">
+      <span class="sync-badge" id="sync-badge"></span>
+      <button type="button" class="copy-home" id="copy-home-btn"></button>
+    </div>
+  </section>
+
+  <!-- 三模鼠标翻转面板 -->
+  <section class="panel mouse-panel" id="mouse-panel" hidden data-mode="usb" data-connected aria-label="Tri-mode Mouse">
+    <button type="button" class="close-btn mouse-close" data-close="mouse-panel" aria-label="Close">×</button>
+    <svg class="underside" viewBox="0 0 116 176" aria-hidden="true">
+      <rect x="6" y="4" width="104" height="168" rx="44" fill="#d8b989" stroke="#182735" stroke-width="4"/>
+      <rect x="16" y="16" width="84" height="144" rx="34" fill="#c79e6c"/>
+      <rect x="28" y="24" width="60" height="10" rx="5" fill="#413b47"/>
+      <rect x="28" y="142" width="60" height="10" rx="5" fill="#413b47"/>
+      <rect x="44" y="54" width="28" height="24" rx="6" fill="#232c38"/>
+      <circle class="sensor" cx="58" cy="66" r="5" fill="#ec5139"/>
+      <rect x="28" y="90" width="60" height="14" rx="7" fill="#232c38"/>
+      <rect class="slider" x="30" y="92" width="16" height="10" rx="5" fill="#93f3c4"/>
+      <text x="38" y="114" fill="#232c38" font-size="8" font-family="monospace" text-anchor="middle">USB</text>
+      <text x="58" y="114" fill="#232c38" font-size="8" font-family="monospace" text-anchor="middle">BT</text>
+      <text x="78" y="114" fill="#232c38" font-size="8" font-family="monospace" text-anchor="middle">2.4G</text>
+      <rect x="46" y="122" width="24" height="14" rx="3" fill="#473b44"/>
+      <rect class="dongle" x="50" y="125" width="16" height="8" rx="2" fill="#e98446"/>
+    </svg>
+    <div class="mouse-info">
+      <strong id="mouse-title"></strong>
+      <div id="mouse-conn"></div>
+      <div class="mode-row">
+        <button type="button" data-run="mouse usb">USB</button>
+        <button type="button" data-run="mouse bt" id="mode-bt-btn"></button>
+        <button type="button" data-run="mouse 2.4g">2.4G</button>
+      </div>
+      <button type="button" id="mouse-accessory" class="accessory-btn"></button>
+    </div>
+  </section>
+
+  <!-- 网页版与本地预览悬浮控制条（Wallpaper Engine 中自动隐藏） -->
+  <div class="preview-bar" id="preview-bar">
+    <button type="button" id="pv-back" class="pv-back" hidden></button>
+    <button type="button" id="pv-theme" title="Toggle Day / Night">☀/☾</button>
+    <button type="button" id="pv-lang" title="Toggle Language">中/EN</button>
+    <button type="button" id="pv-cat" title="Next Cat Action (pspsps)">🐾</button>
+    <button type="button" id="pv-edit" title="Arrange Desk & Inventory">📦</button>
+    <button type="button" id="pv-shell" title="Open MountOS">&gt;_</button>
+    <button type="button" id="pv-notes" title="Field Notes">📚</button>
+    <button type="button" id="pv-hide" title="Hide toolbar (H)">×</button>
+  </div>
+</main>
+<script src="wallpaper.js"></script>
+</body>
+</html>
