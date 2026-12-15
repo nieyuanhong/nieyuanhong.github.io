@@ -592,15 +592,17 @@
   drive.addEventListener('click', () => execute(has('landscape') ? 'umount landscape' : 'mount landscape'));
   cat.addEventListener('click', () => open ? execute('pspsps') : wake());
 
-  // 懒加载全屏互动书桌覆盖层（平时零 iframe，打开才挂载，关闭即销毁）
+  // 懒加载全屏互动书桌覆盖层（平时零 iframe，打开才挂载，关闭即销毁；透传 ?d= 分享布局短码）
   const deskModal = $('#desk-modal');
-  function openDesk(mode = '1') {
+  function openDesk(mode = '1', sharedCode = '') {
     if (!deskModal) return;
     const lang = document.documentElement.lang === 'en' ? 'en' : 'zh';
     const theme = isNight() ? 'night' : 'day';
-    const hash = new URLSearchParams({ embed: '1', lang, theme });
-    if (mode === 'showcase') hash.set('showcase', '1');
-    if (mode === 'edit') hash.set('edit', '1');
+    const hash = new URLSearchParams({ embed: '1', lang });
+    if (!sharedCode) hash.set('theme', theme);
+    if (sharedCode) hash.set('d', sharedCode);
+    else if (mode === 'showcase') hash.set('showcase', '1');
+    else if (mode === 'edit') hash.set('edit', '1');
     const frame = document.createElement('iframe');
     frame.src = '/desk/#' + hash.toString();
     frame.title = 'mount ~/world';
@@ -616,8 +618,9 @@
     deskModal.replaceChildren();
     document.documentElement.style.overflow = '';
     const sp = new URLSearchParams(location.search);
-    if (sp.has('desk')) {
+    if (sp.has('desk') || sp.has('d')) {
       sp.delete('desk');
+      sp.delete('d');
       const next = location.pathname + (sp.toString() ? '?' + sp.toString() : '') + location.hash;
       try { history.replaceState(null, '', next); } catch {}
     }
@@ -650,8 +653,10 @@
   if (open) enter();
   else render();
 
-  const deskParam = new URLSearchParams(location.search).get('desk');
-  if (deskParam && deskParam !== '0' && deskParam !== 'false') {
-    openDesk(deskParam);
+  const initQuery = new URLSearchParams(location.search);
+  const deskParam = initQuery.get('desk');
+  const sharedDesk = initQuery.get('d') || '';
+  if (sharedDesk || (deskParam && deskParam !== '0' && deskParam !== 'false')) {
+    openDesk(deskParam || '1', sharedDesk);
   }
 })();

@@ -41,7 +41,7 @@ button:focus-visible {outline:2px solid var(--mint);outline-offset:2px}
   background:var(--bg);
 }
 
-/* 16:9 完整核心画布：窄屏（16:10/3:2）右对齐优先裁左侧留白；宽屏（21:9/32:9）保持完整高度由两侧延展续接 */
+/* 16:9 完整核心画布：窄屏右对齐优先裁左侧留白；宽屏保持完整高度由左右延展续接 */
 .scene {
   position:relative;flex:0 0 auto;
   height:100vh;width:calc(100vh * 16 / 9);
@@ -95,7 +95,7 @@ button:focus-visible {outline:2px solid var(--mint);outline-offset:2px}
 
 /* 夜间卸掉红宝石台灯后房间与桌面物件同步变暗 */
 :root[data-theme=night] .scene[data-nolamp] :is([data-part=studio],[data-part=decor-top],[data-part=mouse],[data-part=cable]),
-:root[data-theme=night] .scene[data-nolamp] .prop:not([data-prop=lamp]):not([data-prop=switch]) {
+:root[data-theme=night] .scene[data-nolamp] .prop:not([data-prop=lamp]):not([data-prop=switch]):not([data-prop=clock]):not([data-prop=plaque]) {
   filter:brightness(.62) saturate(.82) contrast(1.06);
 }
 :root[data-theme=night] .scene[data-nolamp] [data-part=machine] {
@@ -106,7 +106,13 @@ button:focus-visible {outline:2px solid var(--mint);outline-offset:2px}
 .scene[data-disconnected] .screen {cursor:not-allowed}
 .scene[data-disconnected] .screen .terminal {opacity:.45}
 
-/* 自由摆放物件容器与精灵按钮 */
+/* 窗外太阳 / 月亮点击热区（点击直接切日夜） */
+.sky-orb {
+  left:40.2%;top:19.0%;width:7.6%;height:13.5%;z-index:45;border-radius:50%;
+}
+.sky-orb:hover {box-shadow:0 0 18px 4px rgba(255,244,198,.38);background:rgba(255,246,204,.08)}
+
+/* 自由摆放物件容器与精灵 */
 .props-layer {position:absolute;inset:0;pointer-events:none}
 .prop {
   position:absolute;pointer-events:auto;touch-action:none;
@@ -115,7 +121,7 @@ button:focus-visible {outline:2px solid var(--mint);outline-offset:2px}
   transition:filter .16s, opacity .24s;
 }
 :root[data-theme=night] .prop {background-image:var(--night)}
-.prop:hover {filter:brightness(1.16)}
+.prop:hover {filter:brightness(1.14)}
 .prop[data-unmounted] {
   background-image:none !important;opacity:.75;border-radius:6px;
   border:1px dashed transparent;
@@ -124,9 +130,16 @@ button:focus-visible {outline:2px solid var(--mint);outline-offset:2px}
   border-color:rgba(147,243,196,.72);background-color:rgba(14,33,44,.22);
 }
 
-/* 整理书桌模式：物件高亮可拖，并标出桌面/窗台/木墙可放区域 */
+/* 长按蓄力环（按住任意物件 0.5 秒进整理模式） */
+.prop.holding {
+  outline:2px solid rgba(147,243,196,.85);outline-offset:3px;border-radius:8px;
+  animation:hold-pulse .48s ease-out forwards;
+}
+@keyframes hold-pulse {from {outline-offset:6px;opacity:.92} to {outline-offset:1px;opacity:1}}
+
+/* 整理书桌模式：物件高亮可拖，右上角浮出迷你收起按钮 */
 .scene[data-editing] .prop:not([data-unmounted]) {
-  cursor:grab;outline:1px dashed rgba(147,243,196,.55);outline-offset:2px;border-radius:6px;
+  cursor:grab;outline:1px dashed rgba(147,243,196,.58);outline-offset:2px;border-radius:6px;
 }
 .scene[data-editing] .prop:not([data-unmounted]):hover {
   outline:2px solid var(--mint);background-color:rgba(147,243,196,.08);
@@ -135,6 +148,16 @@ button:focus-visible {outline:2px solid var(--mint);outline-offset:2px}
   cursor:grabbing;z-index:420 !important;
   outline:2px solid #ffe28a;filter:brightness(1.22) drop-shadow(0 8px 10px rgba(0,0,0,.45));
 }
+.prop-remove {
+  display:none;position:absolute;top:-8px;right:-8px;z-index:6;
+  width:18px;height:18px;border-radius:50%;
+  background:#282337;color:#ffe2a6;border:1px solid #ffe2a6;
+  font:700 12px/16px var(--mono);text-align:center;
+}
+.prop-remove:hover {background:#df5026;color:#fff;border-color:#fff}
+.scene[data-editing] .prop:not([data-unmounted]):hover .prop-remove {display:block}
+.scene[data-editing] .prop.dragging .prop-remove {display:none}
+
 .zone {
   position:absolute;z-index:35;pointer-events:none;opacity:0;
   border:1px dashed rgba(147,243,196,.48);background:rgba(147,243,196,.05);
@@ -142,13 +165,35 @@ button:focus-visible {outline:2px solid var(--mint);outline-offset:2px}
 }
 .zone-sill {left:4.5%;top:62.5%;width:74.5%;height:4.2%}
 .zone-desk {left:3.5%;top:67.8%;width:93.0%;height:19.0%}
-.zone-wall {left:81.8%;top:22.0%;width:16.5%;height:41.0%}
+.zone-wall {left:81.6%;top:6.0%;width:16.8%;height:57.5%}
 .scene[data-editing][data-drag-surface="desk"] .zone-desk,
 .scene[data-editing][data-drag-surface="sill"] .zone-sill,
 .scene[data-editing][data-drag-surface="desk-or-sill"] :is(.zone-desk,.zone-sill),
 .scene[data-editing][data-drag-surface="wall"] .zone-wall {opacity:1}
 
-/* 独立咖啡热气（跟着 JAVA 咖啡杯一起移动！） */
+/* 红宝石台灯 3 拍倾倒物理动画（围绕底座支点向左顺滑倾倒！） */
+.prop[data-prop=lamp] {transform-origin:53.7% 88.9%}
+.scene[data-lamp-phase=aim] .prop[data-prop=lamp] {
+  animation:lamp-tremble .24s ease-in-out 2;
+}
+.scene[data-lamp-phase=falling] .prop[data-prop=lamp] {
+  transition:transform .52s cubic-bezier(.38, 0, .82, 1.14);
+  transform:rotate(-78deg) translate(-4px, 4px);
+}
+@keyframes lamp-tremble {0%,100% {transform:rotate(0)} 35% {transform:rotate(-4deg)} 70% {transform:rotate(3deg)}}
+
+/* 推倒瞬间的像素漫画气泡 "啪！" */
+.bap-fx {
+  position:absolute;z-index:360;pointer-events:none;opacity:0;
+  padding:2px 7px;border-radius:4px;
+  background:#fff4d4;color:#b83124;border:2px solid #282337;
+  font:800 clamp(11px,1.05vw,15px)/1.1 var(--mono);
+  transform:translate(-50%,-50%) scale(.7);
+  transition:opacity .16s, transform .22s cubic-bezier(.2,1.4,.4,1);
+}
+.bap-fx.show {opacity:1;transform:translate(-50%,-82%) scale(1)}
+
+/* 独立咖啡热气 */
 .prop .steam {
   position:absolute;left:51%;top:-36%;width:16%;height:44%;
   background:var(--mist);opacity:.72;pointer-events:none;
@@ -165,7 +210,7 @@ button:focus-visible {outline:2px solid var(--mint);outline-offset:2px}
 .prop[data-prop=speaker].pulse-demo {animation:spk-beat .36s ease-in-out 4}
 @keyframes spk-beat {0%,100% {transform:scale(1)} 50% {transform:scale(1.06)}}
 
-/* 木墙便利贴上的极小自定义文字微标 */
+/* 木墙便利贴文字 */
 .note-tag {
   position:absolute;left:18%;right:18%;top:28%;bottom:18%;
   display:flex;align-items:center;justify-content:center;text-align:center;
@@ -173,7 +218,46 @@ button:focus-visible {outline:2px solid var(--mint);outline-offset:2px}
   color:#4c3828;overflow:hidden;pointer-events:none;word-break:break-all;
 }
 
-/* 克制的音频响应红宝石暖晕（动态锚定台灯坐标） */
+/* 拟物化木墙组件：像素挂钟 & 暖木像素小挂牌（可自由拖动、可收进物品箱！） */
+.prop.widget {background-image:none !important;display:flex;flex-direction:column;justify-content:center}
+.prop[data-prop=clock] {
+  padding:4px 8px;border-radius:6px;text-align:right;font-family:var(--mono);
+  color:#fff3d6;text-shadow:0 2px 0 rgba(20,14,22,.65);
+  background:rgba(42,24,28,.34);border:2px solid #3c2228;
+  box-shadow:inset 0 1px 0 rgba(255,214,158,.24), 0 3px 0 rgba(20,12,18,.35);
+}
+:root[data-theme=night] .prop[data-prop=clock] {
+  color:#ffe6c4;background:rgba(16,18,34,.52);border-color:#221c33;
+}
+.clock-time {font-size:clamp(18px, 2.25vw, 34px);font-weight:700;line-height:1.05;letter-spacing:.04em}
+.clock-sub {margin-top:2px;font-size:clamp(8.5px, .74vw, 11.5px);opacity:.85;letter-spacing:.02em;white-space:nowrap}
+
+.prop[data-prop=plaque] {
+  padding:5px 6px 5px;border-radius:5px;gap:4px;
+  background:#6e3d31;border:2px solid #282337;
+  box-shadow:inset 0 2px 0 #a36243, inset 0 -2px 0 #4d2926, 0 4px 0 rgba(28,16,24,.42);
+}
+:root[data-theme=night] .prop[data-prop=plaque] {
+  background:#342338;border-color:#11162d;
+  box-shadow:inset 0 2px 0 #52354c, inset 0 -2px 0 #21172a, 0 4px 0 rgba(10,10,20,.55);
+}
+/* 顶部黄铜小图钉 */
+.prop[data-prop=plaque]::before {
+  content:"";position:absolute;top:-5px;left:50%;transform:translateX(-50%);
+  width:7px;height:7px;border-radius:50%;background:#f0c97a;border:1.5px solid #282337;
+}
+.plaque-row {display:flex;gap:4px;width:100%}
+.plaque-btn {
+  flex:1;padding:3px 4px;border-radius:3px;text-align:center;white-space:nowrap;
+  font:600 clamp(9px, .76vw, 11.5px)/1.25 "Segoe UI","PingFang SC",sans-serif;
+  color:#fff2d6;background:rgba(36,20,26,.46);border:1px solid rgba(255,214,158,.24);
+}
+.plaque-btn:hover {background:#93f3c4;color:#142830;border-color:#93f3c4}
+.plaque-btn.primary {background:rgba(147,243,196,.18);color:#b9fbe0;border-color:rgba(147,243,196,.42)}
+.plaque-btn.primary:hover {background:#93f3c4;color:#142830}
+.scene[data-editing] .plaque-btn {pointer-events:none}
+
+/* 克制的音频响应红宝石暖晕 */
 .audio-glow {
   position:absolute;z-index:260;width:24%;height:46%;pointer-events:none;
   transform:translate(-50%,-62%);
@@ -191,23 +275,6 @@ button:focus-visible {outline:2px solid var(--mint);outline-offset:2px}
 }
 @keyframes pulse-dot {0%,100% {opacity:.25;transform:scale(.9)} 50% {opacity:1;transform:scale(1.2)}}
 
-/* 右上角木墙上的极简像素挂钟 */
-.wall-clock {
-  position:absolute;right:2.6%;top:5.2%;z-index:220;
-  padding:8px 12px;border-radius:6px;text-align:right;pointer-events:none;
-  font-family:var(--mono);
-  color:#fff3d6;text-shadow:0 2px 0 rgba(20,14,22,.65);
-  background:rgba(42,24,28,.24);border:1px solid rgba(255,214,158,.14);
-}
-:root[data-theme=night] .wall-clock {
-  color:#ffe6c4;background:rgba(16,18,34,.36);border-color:rgba(255,190,140,.14);
-}
-.scene[data-noroom] .wall-clock {
-  background:rgba(14,33,44,.42);border-color:rgba(147,243,196,.18);color:#e4fff2;
-}
-.clock-time {font-size:clamp(22px, 2.5vw, 38px);font-weight:700;line-height:1.05;letter-spacing:.04em}
-.clock-sub {margin-top:3px;font-size:clamp(10px, .82vw, 13px);opacity:.82;letter-spacing:.03em}
-
 /* 固定主机 / 软驱 / 键盘 / 鼠标交互热区 */
 .hotspot {
   position:absolute;z-index:290;touch-action:manipulation;border-radius:6px;
@@ -220,7 +287,6 @@ button:focus-visible {outline:2px solid var(--mint);outline-offset:2px}
 .screen:hover .terminal {filter:brightness(1.35)}
 .keyboard:hover {background:rgba(255,229,136,.16)}
 
-/* 鼠标状态灯与接收器 */
 .mouse-pad::after {
   content:"";position:absolute;left:45%;top:34%;width:12%;height:15%;border-radius:1px;
   background:#199472;opacity:0;pointer-events:none;
@@ -232,7 +298,6 @@ button:focus-visible {outline:2px solid var(--mint);outline-offset:2px}
   background:#ee8847;box-shadow:inset 2px 0 #965147,0 0 0 1px #211930;pointer-events:none;
 }
 
-/* CRT 绿屏终端精灵、闪烁光标与猫踩键盘乱码 */
 .terminal {
   position:absolute;display:block;
   left:13.89%;top:16.30%;width:72.22%;height:58.70%;
@@ -254,7 +319,6 @@ button:focus-visible {outline:2px solid var(--mint);outline-offset:2px}
 .scene[data-perch=keyboard] .cat-mash {opacity:1}
 .scene[data-perch=keyboard] .terminal::after {opacity:0}
 
-/* 软盘插拔动画 */
 .cartridge {
   position:absolute;display:block;pointer-events:none;
   left:10%;top:34%;width:58%;height:190%;
@@ -275,12 +339,12 @@ button:focus-visible {outline:2px solid var(--mint);outline-offset:2px}
 [data-empty] .drive::before {content:"";position:absolute;left:-170%;top:120%;width:85%;height:190%}
 [data-empty] .drive:hover .cartridge {filter:brightness(1.14)}
 
-/* 橘猫（PID 9）全部 7 种活泼姿态与动态坐标跟踪 */
+/* 橘猫（PID 9）全部活泼姿态 */
 .cat {
   z-index:330;
   left:57.97%;top:27.22%;width:17.50%;height:21.11%;
-  transition:left .34s steps(8), top .34s steps(8);
 }
+.scene.ready .cat {transition:left .34s steps(8), top .34s steps(8)}
 .cat::before {
   content:"";position:absolute;inset:0;pointer-events:none;
   background:var(--cat) 0 0/200% 100% no-repeat;
@@ -296,7 +360,7 @@ button:focus-visible {outline:2px solid var(--mint);outline-offset:2px}
 }
 .scene[data-perch=coffee] .cat::before {
   background-image:var(--cat-coffee);
-  animation:cat-play 1.15s steps(2) infinite;
+  animation:cat-play 1.18s steps(2) infinite;
 }
 .scene[data-perch=mouse] .cat::before {
   background-image:var(--cat-mouse);transform:none;
@@ -307,13 +371,16 @@ button:focus-visible {outline:2px solid var(--mint);outline-offset:2px}
   background-image:var(--cat-lamp);
   background-position:100% 0;
 }
-.scene[data-perch=lamp][data-bapping] .cat::before {background-position:0 0}
+.scene[data-perch=lamp][data-lamp-phase=aim] .cat::before {
+  background-position:100% 0;animation:cat-aim .35s ease-in-out infinite alternate;
+}
+.scene[data-perch=lamp][data-lamp-phase=falling] .cat::before {background-position:0 0}
 .scene[data-perch=home] .cat::before {background-image:url("art/home-cat.png")}
 
 @keyframes cat-play {from {background-position:0% 0} to {background-position:200% 0}}
+@keyframes cat-aim {from {transform:translateY(0)} to {transform:translateY(-2px)}}
 @keyframes mouse-wiggle {0% {transform:translate(0,0)} 50% {transform:translate(2px,-1px)} 100% {transform:translate(0,0)}}
 
-/* 空世界 ~ 基线 */
 .tilde {
   position:absolute;top:62%;left:32%;right:28%;height:0;z-index:20;
   border-bottom:1px dashed #4e8c92;
@@ -330,7 +397,6 @@ button:focus-visible {outline:2px solid var(--mint);outline-offset:2px}
 }
 .scene[data-empty]::before, .scene[data-nopc]::before {opacity:0;animation:none}
 
-/* 房间卸载后，未在拖动中的物件轻失重悬浮 */
 .scene[data-noroom] :is([data-part=machine],[data-part=cable],.screen,.drive,.keyboard),
 .scene[data-noroom][data-perch=monitor] .cat {animation:float-item 4.6s ease-in-out infinite}
 .scene[data-noroom] .prop:not(.dragging) {animation:float-item 4.4s ease-in-out infinite}
@@ -349,7 +415,6 @@ button:focus-visible {outline:2px solid var(--mint);outline-offset:2px}
 }
 @keyframes activity {0%,65%,70%,76%,100% {opacity:0} 64%,68%,72% {opacity:1;box-shadow:0 0 5px #ff9017}}
 
-/* 空世界恢复按钮 */
 .void-rescue {
   position:absolute;left:50%;top:72%;transform:translateX(-50%);z-index:350;
   display:flex;align-items:center;gap:8px;padding:10px 18px;border-radius:8px;
@@ -358,6 +423,21 @@ button:focus-visible {outline:2px solid var(--mint);outline-offset:2px}
 }
 .void-rescue:hover {background:#163844;color:#fff}
 
+/* 浏览朋友分享书桌的轻量提示条 */
+.shared-banner {
+  position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:455;
+  display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;
+  background:var(--console);backdrop-filter:blur(8px);
+  border:1px solid rgba(147,243,196,.45);box-shadow:0 10px 28px rgba(0,0,0,.4);
+  font:12.5px/1.2 "Segoe UI","PingFang SC",sans-serif;color:#e8fff6;
+}
+.shared-banner button {
+  padding:4px 10px;border-radius:999px;font-size:12px;
+  background:rgba(255,255,255,.1);color:#d8efed;
+}
+.shared-banner button:hover {background:rgba(147,243,196,.24);color:#fff}
+.shared-banner .shared-keep {background:var(--mint);color:#0e212c;font-weight:700}
+
 /* 整理书桌顶栏 & 物品箱抽屉 */
 .edit-bar {
   position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:450;
@@ -365,31 +445,27 @@ button:focus-visible {outline:2px solid var(--mint);outline-offset:2px}
   padding:8px 14px;border-radius:10px;
   background:var(--console);backdrop-filter:blur(10px);
   border:1px solid rgba(147,243,196,.42);box-shadow:0 12px 32px rgba(0,0,0,.45);
-  font:12.5px/1.3 var(--mono);
+  font:12.5px/1.3 "Segoe UI","PingFang SC",sans-serif;
 }
 .edit-label {color:#fcf2dc}
 .edit-actions {display:flex;align-items:center;gap:6px}
 .edit-actions button {
-  padding:5px 10px;border-radius:6px;font:12px/1 var(--mono);
+  padding:5px 10px;border-radius:6px;font:12px/1 "Segoe UI","PingFang SC",sans-serif;
   color:#d9f3ef;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
 }
 .edit-actions button:hover {background:rgba(147,243,196,.2);color:var(--mint);border-color:rgba(147,243,196,.35)}
 .edit-actions .edit-done {background:var(--mint);color:var(--console-solid);font-weight:700;border-color:var(--mint)}
 .edit-actions .edit-done:hover {background:#b9fbe0;color:var(--console-solid)}
-.import-row {
-  width:100%;display:flex;gap:6px;padding-top:6px;border-top:1px solid var(--line);
-}
+.import-row {width:100%;display:flex;gap:6px;padding-top:6px;border-top:1px solid var(--line)}
 .import-row input {
-  flex:1;min-width:160px;padding:5px 8px;border-radius:5px;border:1px solid var(--line);
+  flex:1;min-width:180px;padding:5px 8px;border-radius:5px;border:1px solid var(--line);
   background:rgba(0,0,0,.28);color:#fff;font:12px/1.3 var(--mono);outline:none;
 }
 .import-row input:focus {border-color:var(--mint)}
-.import-row button {
-  padding:5px 12px;border-radius:5px;background:var(--mint);color:var(--console-solid);font:700 12px/1 var(--mono);
-}
+.import-row button {padding:5px 12px;border-radius:5px;background:var(--mint);color:var(--console-solid);font:700 12px/1 "Segoe UI","PingFang SC",sans-serif}
 
 .inventory-dock {
-  position:fixed;bottom:52px;left:50%;transform:translateX(-50%);z-index:450;
+  position:fixed;bottom:48px;left:50%;transform:translateX(-50%);z-index:450;
   max-width:calc(100vw - 32px);padding:8px 10px;border-radius:12px;
   background:var(--console);backdrop-filter:blur(10px);
   border:1px solid rgba(147,243,196,.3);box-shadow:0 16px 40px rgba(0,0,0,.5);
@@ -399,36 +475,30 @@ button:focus-visible {outline:2px solid var(--mint);outline-offset:2px}
   scrollbar-width:thin;scrollbar-color:#42606c transparent;
 }
 .dock-item {
-  position:relative;flex:0 0 auto;width:72px;padding:6px 4px 5px;border-radius:8px;
+  position:relative;flex:0 0 auto;width:74px;padding:6px 4px 5px;border-radius:8px;
   display:flex;flex-direction:column;align-items:center;gap:4px;
   background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);
   color:#a8c1ca;font:11px/1.15 "Segoe UI","PingFang SC",sans-serif;
 }
 .dock-item:hover {background:rgba(147,243,196,.14);color:#fff;border-color:rgba(147,243,196,.35)}
-.dock-item[aria-pressed=true] {
-  background:rgba(147,243,196,.13);border-color:rgba(147,243,196,.55);color:#e9fff6;
-}
+.dock-item[aria-pressed=true] {background:rgba(147,243,196,.13);border-color:rgba(147,243,196,.55);color:#e9fff6}
 .dock-item[aria-pressed=true]::after {
   content:"";position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--mint);
 }
-.dock-thumb {
-  width:42px;height:32px;object-fit:contain;image-rendering:pixelated;pointer-events:none;
-}
+.dock-thumb {width:42px;height:32px;object-fit:contain;image-rendering:pixelated;pointer-events:none}
 .dock-item span {max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-/* 极轻悬停提示条 & 复制吐司 */
 .hint-pill,.toast {
   position:fixed;left:50%;transform:translateX(-50%);z-index:460;pointer-events:none;
-  padding:6px 14px;border-radius:999px;font:13px/1.3 var(--mono);
+  padding:6px 14px;border-radius:999px;font:13px/1.3 "Segoe UI","PingFang SC",var(--mono);
   background:rgba(14,33,44,.90);color:#e4fff2;border:1px solid rgba(147,243,196,.28);
   opacity:0;transition:opacity .16s ease;white-space:nowrap;
 }
-.hint-pill {bottom:62px}
+.hint-pill {bottom:56px}
 .hint-pill.show {opacity:1}
-.toast {bottom:132px;background:rgba(8,121,110,.95);color:#fff;border-color:rgba(255,255,255,.25)}
+.toast {bottom:130px;background:rgba(8,121,110,.95);color:#fff;border-color:rgba(255,255,255,.25)}
 .toast.show {opacity:1}
 
-/* 通用浮层面板 */
 .panel {
   position:fixed;z-index:440;
   background:var(--console);backdrop-filter:blur(10px);
@@ -440,10 +510,7 @@ button:focus-visible {outline:2px solid var(--mint);outline-offset:2px}
   left:28px;bottom:64px;width:min(460px, calc(100vw - 56px));height:372px;
   padding:14px 16px;display:flex;flex-direction:column;font-family:var(--mono);
 }
-.panel-bar {
-  display:flex;align-items:center;gap:6px;padding-bottom:8px;
-  border-bottom:1px solid var(--line);
-}
+.panel-bar {display:flex;align-items:center;gap:6px;padding-bottom:8px;border-bottom:1px solid var(--line)}
 .panel-title {margin-right:auto;color:#fcf2dc;font-size:15px;letter-spacing:-.02em}
 .panel-title::before {
   content:"";display:inline-block;width:7px;height:7px;border-radius:50%;
@@ -458,18 +525,14 @@ button:focus-visible {outline:2px solid var(--mint);outline-offset:2px}
 .close-btn {width:28px;height:28px;font-size:20px;line-height:1;color:#bad2d5;border-radius:5px}
 .close-btn:hover {background:rgba(255,255,255,.1);color:#fff}
 
-.note-editor {
-  right:28px;top:96px;width:min(340px, calc(100vw - 40px));padding:12px 14px;
-}
+.note-editor {right:28px;top:96px;width:min(340px, calc(100vw - 40px));padding:12px 14px}
 #note-form {display:flex;gap:8px;margin-top:10px}
 #note-input {
   flex:1;min-width:0;padding:6px 9px;border-radius:6px;border:1px solid var(--line);
   background:rgba(0,0,0,.28);color:#fff;font:13px/1.4 "Segoe UI","PingFang SC",sans-serif;outline:none;
 }
 #note-input:focus {border-color:var(--mint)}
-#note-save-btn {
-  padding:6px 12px;border-radius:6px;background:var(--mint);color:var(--console-solid);font:700 12.5px/1 var(--mono);
-}
+#note-save-btn {padding:6px 12px;border-radius:6px;background:var(--mint);color:var(--console-solid);font:700 12.5px/1 "Segoe UI","PingFang SC",sans-serif}
 
 .console-body,.mounts-body {display:flex;flex-direction:column;flex:1;min-height:0}
 .transcript {
@@ -487,10 +550,7 @@ button:focus-visible {outline:2px solid var(--mint);outline-offset:2px}
 .quick-chips button:hover {background:rgba(147,243,196,.18);color:var(--mint);border-color:rgba(147,243,196,.35)}
 #cmd-form {display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);min-height:34px}
 #cmd-form label {color:var(--mint)}
-#cmd-input {
-  flex:1;min-width:0;background:none;border:0;outline:0;color:inherit;
-  font:13.5px/1.4 var(--mono);caret-color:var(--mint);
-}
+#cmd-input {flex:1;min-width:0;background:none;border:0;outline:0;color:inherit;font:13.5px/1.4 var(--mono);caret-color:var(--mint)}
 #cmd-input::placeholder {color:#7e9ca8}
 #cmd-form [type=submit] {color:var(--mint);font-size:18px;width:28px}
 #cmd-form:focus-within {border-color:var(--mint)}
@@ -501,48 +561,28 @@ button:focus-visible {outline:2px solid var(--mint);outline-offset:2px}
 .suggestion:hover {background:#21505a}
 .suggestion span {color:#e4fff2;font-weight:600;font-size:13px}
 .suggestion span::before {
-  content:"";display:inline-block;border:4px solid transparent;border-left:6px solid var(--mint);
-  margin:0 6px 1px 0;
+  content:"";display:inline-block;border:4px solid transparent;border-left:6px solid var(--mint);margin:0 6px 1px 0;
 }
 .suggestion code {color:var(--mint);font-size:12.5px}
 
-.parts-grid {
-  display:grid;grid-template-columns:repeat(3, 1fr);gap:6px;padding:10px 0;
-  flex:1;align-content:start;overflow:auto;
-}
+.parts-grid {display:grid;grid-template-columns:repeat(3, 1fr);gap:6px;padding:10px 0;flex:1;align-content:start;overflow:auto}
 .part-switch {
   display:flex;align-items:center;gap:6px;padding:8px 8px;border-radius:6px;
   font-size:12.5px;color:#9cb4bd;background:rgba(255,255,255,.03);
   border:1px solid rgba(255,255,255,.06);text-align:left;
 }
-.part-switch::before {
-  content:"";width:7px;height:7px;border-radius:50%;flex-shrink:0;
-  border:1px solid #9cb4bd;
-}
+.part-switch::before {content:"";width:7px;height:7px;border-radius:50%;flex-shrink:0;border:1px solid #9cb4bd}
 .part-switch[aria-pressed=true] {color:#e8f8f5;background:rgba(147,243,196,.09);border-color:rgba(147,243,196,.25)}
 .part-switch[aria-pressed=true]::before {background:var(--mint);border-color:var(--mint)}
 .part-switch:hover {background:rgba(147,243,196,.16)}
-.mount-actions {
-  display:flex;justify-content:space-between;gap:8px;padding-top:8px;
-  border-top:1px solid var(--line);
-}
+.mount-actions {display:flex;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid var(--line)}
 .mount-actions button {font-size:12px;color:var(--mint);padding:5px 8px;border-radius:5px}
 .mount-actions button:hover {background:rgba(147,243,196,.15);color:#fff}
 
-.notes-panel {
-  right:28px;bottom:64px;width:min(420px, calc(100vw - 56px));max-height:74vh;
-  padding:14px 16px;display:flex;flex-direction:column;
-}
+.notes-panel {right:28px;bottom:64px;width:min(420px, calc(100vw - 56px));max-height:74vh;padding:14px 16px;display:flex;flex-direction:column}
 .notes-sub {margin:8px 0 10px;font-size:12.5px;color:var(--muted)}
-.notes-list {
-  flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px;
-  scrollbar-width:thin;scrollbar-color:#42606c transparent;
-}
-.note-item {
-  display:flex;align-items:flex-start;justify-content:space-between;gap:10px;
-  padding:9px 10px;border-radius:7px;background:rgba(255,255,255,.04);
-  border:1px solid rgba(255,255,255,.07);
-}
+.notes-list {flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px;scrollbar-width:thin;scrollbar-color:#42606c transparent}
+.note-item {display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:9px 10px;border-radius:7px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}
 .note-meta {font:11px/1.3 var(--mono);color:var(--mint);margin-bottom:2px}
 .note-title {font-size:13.5px;font-weight:600;color:#f5f9f8;line-height:1.35}
 .note-desc {font-size:12px;color:var(--muted);margin-top:3px;line-height:1.45}
@@ -552,18 +592,11 @@ button:focus-visible {outline:2px solid var(--mint);outline-offset:2px}
   margin-top:2px;display:inline-flex;align-items:center;
 }
 .copy-btn:hover {background:rgba(147,243,196,.24);color:#fff}
-.notes-foot {
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
-  margin-top:10px;padding-top:9px;border-top:1px solid var(--line);font:11.5px/1.3 var(--mono);
-}
+.notes-foot {display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding-top:9px;border-top:1px solid var(--line);font:11.5px/1.3 var(--mono)}
 .sync-badge {color:var(--muted)}
 .copy-home {color:var(--mint);text-decoration:underline;text-underline-offset:3px}
 
-.mouse-panel {
-  left:50%;top:50%;transform:translate(-50%,-50%);
-  width:min(440px, calc(100vw - 40px));padding:22px 24px;
-  display:flex;align-items:center;gap:22px;
-}
+.mouse-panel {left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px, calc(100vw - 40px));padding:22px 24px;display:flex;align-items:center;gap:22px}
 .mouse-close {position:absolute;top:8px;right:10px}
 .underside {width:110px;flex-shrink:0}
 [data-mode=bt] .slider {transform:translateX(20px)}
@@ -575,25 +608,6 @@ button:focus-visible {outline:2px solid var(--mint);outline-offset:2px}
 #mouse-conn {font:13px/1.5 var(--mono);color:var(--amber);margin:6px 0 12px}
 [data-connected] #mouse-conn {color:var(--mint)}
 .mode-row {display:flex;gap:6px}
-.mode-row button {
-  flex:1;min-height:36px;border-radius:6px;font:13px/1 var(--mono);
-  border:1px solid #47606b;color:#e4eff4;
-}
+.mode-row button {flex:1;min-height:36px;border-radius:6px;font:13px/1 var(--mono);border:1px solid #47606b;color:#e4eff4}
 .mode-row button[aria-pressed=true] {background:var(--mint);color:var(--console-solid);font-weight:700;border-color:var(--mint)}
-.accessory-btn {
-  margin-top:10px;font:13px/1.4 var(--mono);color:var(--mint);
-  text-decoration:underline;text-underline-offset:4px;
-}
-
-.preview-bar {
-  position:fixed;left:16px;top:14px;z-index:460;display:flex;gap:6px;
-  padding:5px 7px;border-radius:8px;
-  background:rgba(14,33,44,.78);border:1px solid rgba(147,243,196,.22);
-  font:12px/1 var(--mono);backdrop-filter:blur(6px);
-}
-.preview-bar button {padding:5px 8px;border-radius:5px;color:#d8efed}
-.preview-bar button:hover {background:rgba(147,243,196,.18);color:var(--mint)}
-.preview-bar button[aria-pressed=true] {background:var(--mint);color:var(--console-solid);font-weight:700}
-.preview-bar .pv-back {background:rgba(147,243,196,.14);color:var(--mint);font-weight:600;padding-inline:10px}
-.preview-bar .pv-back:hover {background:var(--mint);color:var(--console-solid)}
-:root[data-we=true] .preview-bar {display:none !important}
+.accessory-btn {margin-top:10px;font:13px/1.4 var(--mono);color:var(--mint);text-decoration:underline;text-underline-offset:4px}
