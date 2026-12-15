@@ -23,7 +23,7 @@ timeZone = 'Asia/Shanghai'
     description = 'Field notes on file systems, compression and performance on Windows and Linux.'
 
 [outputs]
-  home = ['html', 'rss']
+  home = ['html', 'rss', 'json']
   section = ['html']
 
 [markup.highlight]

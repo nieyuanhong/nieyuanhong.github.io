@@ -1,0 +1,20 @@
+{{- $items := slice -}}
+{{- range (where site.RegularPages "Section" "posts").ByDate.Reverse -}}
+  {{- $zh := dict "title" .Title "desc" .Description -}}
+  {{- $en := $zh -}}
+  {{- range .Translations -}}
+    {{- if eq .Lang "en" -}}
+      {{- $en = dict "title" .Title "desc" .Description -}}
+    {{- else if eq .Lang "zh" -}}
+      {{- $zh = dict "title" .Title "desc" .Description -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $items = $items | append (dict
+    "code" (or .Params.volume "NOTE")
+    "date" (.Date.Format "2006.01.02")
+    "slug" .File.ContentBaseName
+    "zh" $zh
+    "en" $en
+  ) -}}
+{{- end -}}
+{{- $items | jsonify -}}
