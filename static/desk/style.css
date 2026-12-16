@@ -183,6 +183,29 @@ button:focus-visible {outline:2px solid var(--mint);outline-offset:2px}
 .prop[data-prop=chime].ringing {animation:chime-sway 1.4s ease-in-out}
 @keyframes chime-sway {0%,100% {transform:rotate(0)} 20% {transform:rotate(9deg)} 45% {transform:rotate(-7deg)} 70% {transform:rotate(4deg)} 85% {transform:rotate(-2deg)}}
 
+/* B / C / D(C++贴纸) 书脊贴纸独立热区与撕纸飞出动效 */
+.book-sticker {
+  position:absolute;left:32%;top:27%;width:39%;height:26%;z-index:4;
+  border-radius:3px;cursor:pointer;transition:background .15s, box-shadow .15s;
+}
+.book-sticker:hover {
+  background:rgba(255,244,196,.14);
+  box-shadow:0 0 0 1px rgba(255,242,190,.82), 0 0 8px rgba(255,220,140,.35);
+}
+.scene[data-editing] .book-sticker, .prop[data-unmounted] .book-sticker {display:none}
+.sticker-fly {
+  position:absolute;left:42%;top:28%;z-index:8;pointer-events:none;opacity:0;
+  padding:1px 4px;border-radius:2px;
+  background:#fff7df;color:#b8261e;border:1.5px solid #282337;
+  font:800 clamp(7px,.62vw,10px)/1 var(--mono);
+}
+.sticker-fly.peeling {animation:sticker-peel .68s cubic-bezier(.22,.8,.36,1) forwards}
+@keyframes sticker-peel {
+  0%   {opacity:1;transform:translate(0,0) rotate(-6deg) scale(1)}
+  35%  {opacity:1;transform:translate(10px,-14px) rotate(14deg) scale(1.08)}
+  100% {opacity:0;transform:translate(26px,-34px) rotate(42deg) scale(.84)}
+}
+
 /* 红宝石台灯 3 拍倾倒物理动画（围绕底座支点向左顺滑倾倒！） */
 .prop[data-prop=lamp] {transform-origin:50% 93.5%}
 .scene[data-lamp-phase=aim] .prop[data-prop=lamp] {

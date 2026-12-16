@@ -21,7 +21,7 @@
     { id: 'shell',     core: true,  defaultOn: true,  surface: 'desk-or-sill', w: 30,  h: 22,  ax: 14, ay: 18, dx: 316, dy: 306, zh: '小贝壳',       en: 'Shell' },
     { id: 'lamp',      core: true,  defaultOn: true,  surface: 'desk-or-sill', w: 68,  h: 124, ax: 34, ay: 116,dx: 578, dy: 262, zh: 'Ruby 台灯',    en: 'Ruby Lamp',
       tipped: { w: 132, h: 76, ax: 108, ay: 56 } },
-    { id: 'library',   core: true,  defaultOn: true,  surface: 'desk-or-sill', w: 98,  h: 44,  ax: 54, ay: 38, dx: 584, dy: 304, zh: 'C/C++ 书堆',   en: 'C/C++ Books' },
+    { id: 'library',   core: true,  defaultOn: true,  surface: 'desk-or-sill', w: 98,  h: 50,  ax: 54, ay: 44, dx: 584, dy: 304, zh: 'B/C/D 书堆',   en: 'B/C/D Books' },
     { id: 'floppybox', core: false, defaultOn: true,  surface: 'desk-or-sill', w: 98,  h: 46,  ax: 44, ay: 42, dx: 154, dy: 282, zh: '软盘盒',       en: 'Floppy Box' },
     // 拟物墙面组件（可自由拖动、可收进物品箱）
     { id: 'clock',     core: false, widget: true, defaultOn: true,  surface: 'wall', w: 96, h: 42, ax: 48, ay: 42, dx: 578, dy: 56,  thumb: 'clock-icon',  zh: '木墙挂钟', en: 'Wall Clock' },
@@ -73,7 +73,7 @@
     { id: 'studio',    zh: '工作室', en: 'Studio' },
     { id: 'machine',   zh: '电脑', en: 'CRT PC' },
     { id: 'cat',       zh: '橘猫', en: 'Cat' },
-    { id: 'library',   zh: 'C/C++ 书堆', en: 'C/C++ Books' },
+    { id: 'library',   zh: 'B/C/D 书堆', en: 'B/C/D Books' },
     { id: 'coffee',    zh: 'Java 咖啡', en: 'Java Mug' },
     { id: 'lamp',      zh: 'Ruby 台灯', en: 'Ruby Lamp' },
     { id: 'garden',    zh: 'node_modules', en: 'node_modules' },
@@ -85,7 +85,7 @@
   const ALIASES = {
     '/mnt/world': 'landscape', cable: 'python', java: 'coffee',
     ruby: 'lamp', node_modules: 'garden', node: 'garden', npm: 'garden', moon: 'lua',
-    ns: 'switch', rust: 'ferris', cpp: 'library', 'c++': 'library', c: 'library',
+    ns: 'switch', rust: 'ferris', cpp: 'library', 'c++': 'library', c: 'library', b: 'library', d: 'library',
   };
 
   const DUCK_QUOTES_ZH = [
@@ -119,7 +119,7 @@
   function defaultLayout() {
     const items = {};
     for (const it of ITEM_CATALOG) items[it.id] = { x: it.dx, y: it.dy, on: it.defaultOn };
-    return { items, switchOn: true, noteText: 'ship small.' };
+    return { items, switchOn: true, noteText: 'ship small.', sticker: 'crooked' };
   }
 
   function loadLayout() {
@@ -138,6 +138,7 @@
       }
       if (typeof saved.switchOn === 'boolean') base.switchOn = saved.switchOn;
       if (typeof saved.noteText === 'string') base.noteText = saved.noteText.slice(0, 48);
+      if (['crooked', 'peeled', 'straight'].includes(saved.sticker)) base.sticker = saved.sticker;
     } catch {}
     return base;
   }
@@ -432,7 +433,7 @@
       if (itemVisible('library')) {
         const lb = state.layout.items.library;
         left = (clamp(lb.x - 42, 10, W - 98) / W) * 100;
-        top = ((lb.y - 96) / H) * 100;
+        top = ((lb.y - 102) / H) * 100;
       } else {
         left = 84.8; top = 63.5;
       }
@@ -818,6 +819,27 @@
     if (verb === 'python' || verb === 'python3') { say(has('python') ? t('Python 3.14 · 正在当鼠标线搬运数据包。', 'Python 3.14 · carrying mouse packets.') : t('python: 小蛇鼠标线溜走了。', 'python: mouse cable slithered away.'), has('python') ? 'umount python' : 'mount python', !has('python')); return render(); }
     if (verb === 'node' || verb === 'npm') { say(itemVisible('garden') ? t('npm: 已塞入 48,291 个包（4.8 GiB）。', 'npm: 48,291 packages (4.8 GiB) potted.') : t('node: 盆栽已卸载，磁盘清净多了。', 'node: plant unmounted.'), has('garden') ? 'umount node_modules' : 'mount node_modules', !itemVisible('garden')); return render(); }
     if (verb === 'lua') { say(has('lua') ? t('Lua 5.4 · 正在窗外夜空轨道运行。', 'Lua 5.4 · orbiting outside the window.') : 'lua: nil', has('lua') ? 'umount lua' : 'mount lua', !has('lua')); return render(); }
+    if (verb === 'b') { say(itemVisible('library') ? t('B 语言 (1969) · 正稳稳垫在 C 和 D 最底下。', 'B (1969) · holding up C and D from the bottom of the stack.') : t('书堆已卸载。', 'Book stack unmounted.'), 'peel', !itemVisible('library')); return render(); }
+    if (verb === 'd' || verb === 'dmd') {
+      const msg = !itemVisible('library')
+        ? t('D 语言还在书堆里没挂载。', 'D is currently unmounted with the books.')
+        : state.layout.sticker === 'peeled'
+          ? t('dmd 2.110 · 贴纸撕掉后终于堂堂正正露脸了！', 'dmd 2.110 · finally out from under the C++ sticker!')
+          : state.layout.sticker === 'straight'
+            ? t('dmd: 救命，我又被 C++ 贴纸严严实实盖住了…', 'dmd: help, stuck under a dead-straight C++ label again…')
+            : t('dmd: 嘿！我正从歪掉的 C++ 贴纸底下探出半个脑袋（输入 peel 撕掉贴纸）', 'dmd: psst! peeking out under the crooked C++ sticker (run "peel")');
+      say(msg, 'peel', !itemVisible('library'));
+      return render();
+    }
+    if (verb === 'c++' || verb === 'cpp' || verb === 'g++') {
+      say(t('g++ · 按字母表本来该轮到 D，结果 C 先点了后置自增（点书脊上的贴纸可撕下/贴正）。', 'g++ · D was next in the alphabet, but someone post-incremented C first (click the spine sticker).'), 'peel');
+      return render();
+    }
+    if (verb === 'peel' || verb === 'sticker') {
+      if (!itemVisible('library')) say(t('书堆未挂载，先 mount library。', 'Books unmounted—run mount library first.'), 'mount library', true);
+      else { cycleSticker(arg && ['crooked', 'peeled', 'straight'].includes(arg) ? arg : null); say(stickerStatusMsg(), 'd'); }
+      return render();
+    }
     if (verb === 'neofetch' || verb === 'fastfetch') {
       const onDesk = ITEM_CATALOG.filter(it => itemVisible(it.id)).length;
       say([
@@ -853,6 +875,35 @@
       return;
     }
     location.href = isEn() ? '/en/' : '/zh/';
+  }
+
+  function stickerHoverHint() {
+    const s = state.layout.sticker || 'crooked';
+    if (s === 'crooked') return t('歪斜的 C++ 贴纸下露出了 D 的一角 · 点击撕掉贴纸', 'Crooked C++ sticker peeking "D" underneath · click to peel off');
+    if (s === 'peeled') return t('原来是 D 语言！· 点击把 C++ 贴纸贴正盖上去', 'It was D all along! · click to stick C++ neatly over it');
+    return t('C++ 贴纸贴得严丝合缝 · 点击掀开一角偷看 D', 'C++ sticker pasted dead straight · click to curl a corner');
+  }
+
+  function stickerStatusMsg() {
+    const s = state.layout.sticker || 'crooked';
+    if (s === 'peeled') return t('撕掉了 C++ 贴纸！原来顶层本来就是 D 语言（再点贴纸位可贴正）', 'Peeled off the C++ sticker! The top volume was D all along (click again to stick straight)');
+    if (s === 'straight') return t('强迫症满足：C++ 贴纸已严丝合缝贴正，盖住 D（再点掀开一角）', 'Stuck the C++ sticker dead straight over D (click again to curl a corner)');
+    return t('贴纸左下角又翘起来了，D 探出了半个脑袋', 'A corner curled back up—D is peeking out again');
+  }
+
+  function cycleSticker(forced = null) {
+    const order = ['crooked', 'peeled', 'straight'];
+    const cur = state.layout.sticker || 'crooked';
+    const next = forced || order[(order.indexOf(cur) + 1) % order.length];
+    state.layout.sticker = next;
+    if (next === 'peeled') {
+      const libEl = propEls.get('library');
+      const fly = libEl && libEl.querySelector('.sticker-fly');
+      if (fly) { fly.classList.remove('peeling'); void fly.offsetWidth; fly.classList.add('peeling'); }
+    }
+    saveLayout();
+    showToast(stickerStatusMsg());
+    render();
   }
 
   function onPropClick(id) {
@@ -930,7 +981,10 @@
       case 'coffee': return t('JAVA 热咖啡 · 点击卸载', 'JAVA mug · click to umount') + ' ' + holdTip;
       case 'shell':  return t('桌前小贝壳 (Shell) · 点击打开终端', 'Seashell (Shell) · click for terminal');
       case 'lamp':   return state.lampPhase !== 'upright' ? t('被打翻的 Ruby 红宝石台灯 · 点击扶正', 'Tipped Ruby lamp · click to right it') : t('Ruby 红宝石台灯 · 点击关灯/卸载', 'Ruby lamp · click to umount') + ' ' + holdTip;
-      case 'library':return t('C / C++ 精装技术手记 · 点击翻阅文章', 'C / C++ Field Notes · click to browse') + ' ' + holdTip;
+      case 'library':
+        if (state.layout.sticker === 'peeled') return t('B / C / D 精装手记（已撕掉 C++ 贴纸！）· 点书堆翻文章，点 D 贴正 C++', 'B / C / D Field Notes (sticker peeled!) · click books to read, click D to stick C++') + ' ' + holdTip;
+        if (state.layout.sticker === 'straight') return t('B / C / C++ 精装手记（贴纸已严丝合缝盖住 D）· 点书堆翻文章，点贴纸掀开一角', 'B / C / C++ Field Notes (covering D neatly) · click books to read, click label to curl corner') + ' ' + holdTip;
+        return t('精装手记 · 顶本是 D，歪贴着一张 C++ 贴纸（点贴纸可撕下/贴正，点书堆翻文章）', 'Field Notes · a crooked C++ sticker peeks "D" underneath (click sticker to peel, books to read)') + ' ' + holdTip;
       case 'floppybox': return t('软盘收纳盒 · 点击翻阅手记', 'Floppy box · click to browse notes') + ' ' + holdTip;
       case 'switch': return (state.layout.switchOn ? t('Switch 掌机 (开机中) · 点击休眠', 'Switch (ON) · click to sleep') : t('Switch 掌机 (待机) · 点击开机', 'Switch (Sleep) · click to wake')) + ' ' + holdTip;
       case 'duck':   return t('小黄鸭调试器 · 点击聊聊 bug', 'Rubber Duck · click to debug') + ' ' + holdTip;
@@ -974,6 +1028,27 @@
         steam.className = 'steam';
         steam.setAttribute('aria-hidden', 'true');
         el.appendChild(steam);
+      } else if (meta.id === 'library') {
+        const stk = document.createElement('span');
+        stk.className = 'book-sticker';
+        stk.setAttribute('role', 'button');
+        stk.setAttribute('tabindex', '0');
+        stk.addEventListener('pointerdown', e => { if (!state.editing) e.stopPropagation(); });
+        stk.addEventListener('click', e => {
+          if (state.editing) return;
+          e.stopPropagation();
+          cycleSticker();
+        });
+        stk.addEventListener('mouseenter', () => {
+          if (!cfg.showHints || state.editing) return;
+          hintPill.textContent = stickerHoverHint();
+          hintPill.classList.add('show');
+        });
+        const fly = document.createElement('span');
+        fly.className = 'sticker-fly';
+        fly.textContent = 'C++';
+        fly.setAttribute('aria-hidden', 'true');
+        el.append(stk, fly);
       } else if (meta.id === 'note') {
         const tag = document.createElement('span');
         tag.className = 'note-tag';
@@ -1122,7 +1197,10 @@
     const tipped = meta.id === 'lamp' && state.lampPhase === 'tipped' && has('lamp');
     const geom = tipped ? meta.tipped : meta;
     if (!meta.widget) {
-      const sprite = tipped ? 'lamp-tipped' : (meta.id === 'switch' && state.layout.switchOn ? 'switch-on' : meta.id);
+      const stk = state.layout.sticker || 'crooked';
+      const sprite = tipped ? 'lamp-tipped'
+        : (meta.id === 'switch' && state.layout.switchOn ? 'switch-on'
+        : (meta.id === 'library' && stk !== 'crooked' ? `library-${stk}` : meta.id));
       el.style.setProperty('--day', `url("art/items/${sprite}.png")`);
       el.style.setProperty('--night', `url("art/items/${sprite}-night.png")`);
     }
@@ -1200,7 +1278,14 @@
 
   function renderNotes() {
     const web = isWebMode();
-    $('#notes-title').textContent = t('C/C++ 精装手记 · Field Notes', 'Field Notes · Bookshelf');
+    $('#notes-title').textContent = state.layout.sticker === 'peeled'
+      ? t('B / C / D 精装手记 · Field Notes', 'B / C / D Field Notes · Bookshelf')
+      : t('B / C / C++ 精装手记 · Field Notes', 'B / C / C++ Field Notes · Bookshelf');
+    $('#sticker-toggle-btn').textContent = state.layout.sticker === 'crooked'
+      ? t('撕掉 C++ 贴纸', 'Peel C++ sticker')
+      : state.layout.sticker === 'peeled'
+        ? t('贴正 C++ 贴纸', 'Stick C++ straight')
+        : t('掀开贴纸一角', 'Curl sticker corner');
     $('#notes-arrange-btn').textContent = t('整理书桌', 'Arrange');
     $('#umount-library-btn').textContent = t('卸载书堆', 'Unmount');
     $('#notes-sub').textContent = web
@@ -1424,6 +1509,7 @@
   }
 
   $('#arrange-open-btn').addEventListener('click', () => setEditing(true));
+  $('#sticker-toggle-btn').addEventListener('click', () => cycleSticker());
   $('#notes-arrange-btn').addEventListener('click', () => setEditing(true));
   $('#edit-done-btn').addEventListener('click', () => setEditing(false));
 
@@ -1598,6 +1684,8 @@
   }
   if (pickParam('edit') === '1') setEditing(true);
   if (pickParam('empty') === '1') state.mounted.delete('landscape');
+  const stkP = pickParam('sticker');
+  if (stkP && ['crooked', 'peeled', 'straight'].includes(stkP)) state.layout.sticker = stkP;
   if (pickParam('cat')) setCatPerch(pickParam('cat'), false);
 
   render();
