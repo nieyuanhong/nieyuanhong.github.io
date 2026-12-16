@@ -37,6 +37,8 @@
     { id: 'vine-l',    core: false, defaultOn: true,  surface: 'beam',         w: 44,  h: 62,  ax: 22, ay: 0,  dx: 46,  dy: 10,  zh: '绿萝垂藤',     en: 'Hanging Vine' },
     { id: 'vine-r',    core: false, defaultOn: true,  surface: 'beam',         w: 46,  h: 56,  ax: 23, ay: 0,  dx: 140, dy: 10,  zh: '小白花藤',     en: 'Blossom Vine' },
     { id: 'chime',     core: false, defaultOn: true,  surface: 'beam',         w: 22,  h: 52,  ax: 11, ay: 0,  dx: 98,  dy: 10,  zh: '玻璃风铃',     en: 'Wind Chime' },
+    { id: 'blackcat',  core: false, defaultOn: false, surface: 'desk-or-sill', w: 40,  h: 34,  ax: 20, ay: 30, dx: 176, dy: 232, zh: 'void* 黑猫',   en: 'void* Cat' },
+    { id: 'calico',    core: false, defaultOn: false, surface: 'desk-or-sill', w: 44,  h: 30,  ax: 22, ay: 26, dx: 264, dy: 306, zh: '三花团子',     en: 'Calico Cat' },
   ];
   const ITEM_MAP = new Map(ITEM_CATALOG.map(it => [it.id, it]));
 
@@ -86,6 +88,7 @@
     '/mnt/world': 'landscape', cable: 'python', java: 'coffee',
     ruby: 'lamp', node_modules: 'garden', node: 'garden', npm: 'garden', moon: 'lua',
     ns: 'switch', rust: 'ferris', cpp: 'library', 'c++': 'library', c: 'library', b: 'library', d: 'library',
+    void: 'blackcat', cat2: 'blackcat', cat3: 'calico', pc: 'machine', computer: 'machine',
   };
 
   const DUCK_QUOTES_ZH = [
@@ -119,7 +122,7 @@
   function defaultLayout() {
     const items = {};
     for (const it of ITEM_CATALOG) items[it.id] = { x: it.dx, y: it.dy, on: it.defaultOn };
-    return { items, switchOn: true, noteText: 'ship small.', sticker: 'crooked' };
+    return { items, switchOn: true, lampLit: true, noteText: 'ship small.', sticker: 'crooked' };
   }
 
   function loadLayout() {
@@ -137,6 +140,7 @@
         }
       }
       if (typeof saved.switchOn === 'boolean') base.switchOn = saved.switchOn;
+      if (typeof saved.lampLit === 'boolean') base.lampLit = saved.lampLit;
       if (typeof saved.noteText === 'string') base.noteText = saved.noteText.slice(0, 48);
       if (['crooked', 'peeled', 'straight'].includes(saved.sticker)) base.sticker = saved.sticker;
     } catch {}
@@ -287,7 +291,7 @@
     const noteBytes = hasCustomNote ? new TextEncoder().encode(noteStr.slice(0, 48)) : new Uint8Array(0);
 
     const bytes = [];
-    const flags = (2 << 4) | (state.layout.switchOn ? 1 : 0) | (hasCustomNote ? 2 : 0) | (isNight() ? 4 : 0);
+    const flags = (2 << 4) | (state.layout.switchOn ? 1 : 0) | (hasCustomNote ? 2 : 0) | (isNight() ? 4 : 0) | (state.layout.lampLit === false ? 8 : 0);
     bytes.push(flags, changed.length);
     for (const c of changed) {
       // 3 字节打包：idx(5b) + on(1b) + qx(9b) + qy(8b) + 1 spare
@@ -347,11 +351,13 @@
       const switchOn = !!(buf[0] & 1);
       const hasNote = !!(buf[0] & 2);
       const nightHint = !!(buf[0] & 4);
+      const lampOff = !!(buf[0] & 8);
       const count = buf[1];
       let ptr = 2;
       if (buf.length < ptr + count * 3) return null;
       const out = defaultLayout();
       out.switchOn = switchOn;
+      out.lampLit = !lampOff;
       for (let k = 0; k < count; k++) {
         const b0 = buf[ptr++], b1 = buf[ptr++], b2 = buf[ptr++];
         const idx = (b0 >> 3) & 31;
@@ -753,13 +759,71 @@
     say(labelOf(id) + t('已卸载。', ' unmounted.'), id === 'cat' ? 'umount -a' : 'mount ' + id);
   }
 
+  // === 事务化整理模式：进编辑先拍快照，支持「保存退出」与「放弃修改」 ===
+  let editSnapshot = null;
+  function takeEditSnapshot() {
+    return {
+      layout: JSON.parse(JSON.stringify(state.layout)),
+      mounted: [...state.mounted].sort(),
+      lampPhase: state.lampPhase,
+      perch: state.perch,
+    };
+  }
+  function isEditDirty() {
+    if (!editSnapshot) return false;
+    return JSON.stringify(state.layout) !== JSON.stringify(editSnapshot.layout) ||
+      JSON.stringify([...state.mounted].sort()) !== JSON.stringify(editSnapshot.mounted);
+  }
   function setEditing(on) {
-    state.editing = on;
-    if (on) closeAllPanels();
-    $('#edit-bar').hidden = !on;
-    $('#inventory-dock').hidden = !on;
+    if (on) {
+      if (!state.editing) editSnapshot = takeEditSnapshot();
+      state.editing = true;
+      closeAllPanels();
+    } else {
+      finishEditing(true);
+      return;
+    }
+    $('#edit-bar').hidden = false;
+    $('#inventory-dock').hidden = false;
     $('#import-row').hidden = true;
     render();
+  }
+  function finishEditing(save) {
+    const dirty = isEditDirty();
+    if (!save && editSnapshot) {
+      state.layout = JSON.parse(JSON.stringify(editSnapshot.layout));
+      state.mounted = new Set(editSnapshot.mounted);
+      state.lampPhase = editSnapshot.lampPhase;
+      state.perch = editSnapshot.perch;
+      if (dirty) showToast(t('已放弃本次修改，恢复到编辑前的书桌', 'Changes discarded — restored previous desk'));
+    } else if (save && dirty) {
+      saveLayout();
+      showToast(t('已保存书桌布局并退出编辑', 'Desk layout saved'));
+    }
+    editSnapshot = null;
+    state.editing = false;
+    $('#edit-bar').hidden = true;
+    $('#inventory-dock').hidden = true;
+    $('#import-row').hidden = true;
+    render();
+  }
+
+  function tryUnmountMachine(fromEdit = false) {
+    if (has('cat') && state.perch === 'monitor') {
+      wake();
+      showToast(t('设备忙：橘猫（PID 9）还趴在显示器上！先点橘猫 × 卸载，或退出后叫走它', 'Device busy: PID 9 cat is sleeping on the monitor! Unmount or shoo the cat first'));
+      render();
+      return false;
+    }
+    state.mounted.delete('machine');
+    clearInterval(mashTimer);
+    if (state.perch === 'monitor' || state.perch === 'keyboard') {
+      state.perch = has('studio') ? 'desk' : 'home';
+    }
+    if (!fromEdit) saveLayout();
+    showToast(t('umount machine · 复古电脑已卸载（可在底部物品箱重新挂载）', 'umount machine · CRT PC unmounted (remount from dock)'));
+    render();
+    return true;
   }
 
   function run(raw) {
@@ -839,6 +903,14 @@
     if (verb === 'peel' || verb === 'sticker') {
       if (!itemVisible('library')) say(t('书堆未挂载，先 mount library。', 'Books unmounted—run mount library first.'), 'mount library', true);
       else { cycleSticker(arg && ['crooked', 'peeled', 'straight'].includes(arg) ? arg : null); say(stickerStatusMsg(), 'd'); }
+      return render();
+    }
+    if (verb === 'cats') {
+      const list = [];
+      if (has('cat')) list.push('PID 9   orange-cat @ ' + state.perch);
+      if (itemVisible('calico')) list.push('PID 10  calico-cat @ loaf');
+      if (itemVisible('blackcat')) list.push('PID 11  void*-cat  @ stare');
+      say(list.length ? list.join('\n') : t('桌上一只猫也没有。', 'No cats mounted.'), 'mount blackcat');
       return render();
     }
     if (verb === 'neofetch' || verb === 'fastfetch') {
@@ -948,6 +1020,55 @@
     render();
   }
 
+  const COFFEE_QUIPS_ZH = [
+    '☕ 续杯 +1 · JVM 预热完成，本次 GC 暂停 0 ms。',
+    '☕ 咕嘟一口热咖啡：世界帧率瞬间丝滑，OutOfCoffeeError 警报解除。',
+    '☕ JAVA 咖啡冒出一股热气（想卸载它请长按进整理模式点 ×，或在终端输 umount java）。',
+  ];
+  const COFFEE_QUIPS_EN = [
+    '☕ Refilled! JVM warmed up, 0 ms GC pause.',
+    '☕ Hot sip of JAVA—OutOfCoffeeError averted.',
+    '☕ Steaming hot (to unmount it, long-press to arrange or run umount java).',
+  ];
+  const GARDEN_QUIPS_ZH = [
+    '🌿 摇了摇 node_modules 盆栽，哗啦掉出 48,291 个间接依赖（4.8 GiB）。',
+    '🌿 叶子沙沙响：放心，这次没帮你跑 npm audit fix --force。',
+    '🌿 给 node_modules 浇了点水，它又默默多长出 300 MB 的 polyfill。',
+  ];
+  const GARDEN_QUIPS_EN = [
+    '🌿 Shook node_modules—48,291 transitive packages (4.8 GiB) fell out.',
+    '🌿 Leaves rustle gently. Relax, nobody ran npm audit fix --force.',
+    '🌿 Watered node_modules; it silently grew another 300 MB of polyfills.',
+  ];
+  const BLACKCAT_QUIPS_ZH = [
+    '🐈‍⬛ PID 11 · void* 黑猫：你在凝视深渊，深渊也在等你开罐头。',
+    '🐈‍⬛ PID 11 · 黑猫慢悠悠眨了眨金眼：解引用之前请先确认我不是 nullptr。',
+    '🐈‍⬛ PID 11 · 黑猫把尾巴卷成了一个完美的 0x00000000。',
+  ];
+  const BLACKCAT_QUIPS_EN = [
+    '🐈‍⬛ PID 11 · void* cat: stare into the abyss and it stares back for treats.',
+    '🐈‍⬛ PID 11 · Blinks slow golden eyes: check for nullptr before petting.',
+    '🐈‍⬛ PID 11 · Curled its tail into a neat 0x00000000.',
+  ];
+  const CALICO_QUIPS_ZH = [
+    '🐱 PID 10 · 三花团子：呼噜呼噜…（CPU 占用 0.0%，纯享摸鱼态）',
+    '🐱 PID 10 · 三花猫翻了个暖烘烘的小身子，继续把书桌当电热毯。',
+    '🐱 PID 10 · purr~ 只要我团得够圆，橘猫就抢不走我的地盘。',
+  ];
+  const CALICO_QUIPS_EN = [
+    '🐱 PID 10 · Calico loaf: purrrrr… (0.0% CPU, peak cozy idle)',
+    '🐱 PID 10 · Rolls gently and keeps using your desk as a heating pad.',
+    '🐱 PID 10 · purr~ Too round to be displaced by PID 9.',
+  ];
+  const pickQuip = (zh, en) => { const arr = isEn() ? en : zh; return arr[Math.floor(Math.random() * arr.length)]; };
+  function pulseProp(id, cls = 'hop') {
+    const el = propEls.get(id);
+    if (!el) return;
+    el.classList.remove(cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
+  }
+
   function onPropClick(id) {
     if (state.editing) return;
     const meta = ITEM_MAP.get(id);
@@ -965,12 +1086,31 @@
         render();
         return;
       case 'lamp':
-        if (state.lampPhase !== 'upright') run('stand lamp');
-        else run('umount lamp');
+        if (state.lampPhase !== 'upright') { run('stand lamp'); return; }
+        state.layout.lampLit = state.layout.lampLit === false ? true : false;
+        saveLayout();
+        showToast(state.layout.lampLit
+          ? t('咔哒！拉动黄铜拉绳，Ruby 红宝石台灯重新亮起', '*click* Pulled the brass chain — Ruby lamp ON')
+          : (isNight()
+              ? t('咔哒！拉绳关灯——全屋暗下来，只剩 CRT 绿光与窗外月色', '*click* Ruby lamp OFF — CRT glow and moonlight only')
+              : t('咔哒！拉绳关灯了（点窗外太阳切夜空看看暗房效果）', '*click* Ruby lamp OFF (click the sun for night mood)')));
+        render();
         return;
       case 'garden':
+        pulseProp('garden', 'rustle');
+        showToast(pickQuip(GARDEN_QUIPS_ZH, GARDEN_QUIPS_EN));
+        return;
       case 'coffee':
-        run('umount ' + id);
+        pulseProp('coffee', 'hop');
+        showToast(pickQuip(COFFEE_QUIPS_ZH, COFFEE_QUIPS_EN));
+        return;
+      case 'blackcat':
+        pulseProp('blackcat', 'hop');
+        showToast(pickQuip(BLACKCAT_QUIPS_ZH, BLACKCAT_QUIPS_EN));
+        return;
+      case 'calico':
+        pulseProp('calico', 'hop');
+        showToast(pickQuip(CALICO_QUIPS_ZH, CALICO_QUIPS_EN));
         return;
       case 'switch':
         state.layout.switchOn = !state.layout.switchOn;
@@ -1019,10 +1159,14 @@
     switch (id) {
       case 'clock':  return t('木墙像素挂钟 · 长按 0.5 秒可拖动或收起', 'Wall clock · hold 0.5s to move or hide');
       case 'plaque': return t('木墙小挂牌 · 长按 0.5 秒可拖动或收进物品箱', 'Wood plaque · hold 0.5s to move or hide');
-      case 'garden': return t('node_modules 盆栽 (4.8 GiB) · 点击卸载', 'node_modules plant · click to umount') + ' ' + holdTip;
-      case 'coffee': return t('JAVA 热咖啡 · 点击卸载', 'JAVA mug · click to umount') + ' ' + holdTip;
+      case 'garden': return t('node_modules 盆栽 (4.8 GiB) · 点击摇晃叶子', 'node_modules plant · click to rustle') + ' ' + holdTip;
+      case 'coffee': return t('JAVA 热咖啡 · 点击续杯喝一口', 'JAVA mug · click for a hot sip') + ' ' + holdTip;
       case 'shell':  return t('桌前小贝壳 (Shell) · 点击打开终端', 'Seashell (Shell) · click for terminal');
-      case 'lamp':   return state.lampPhase !== 'upright' ? t('被打翻的 Ruby 红宝石台灯 · 点击扶正', 'Tipped Ruby lamp · click to right it') : t('Ruby 红宝石台灯 · 点击关灯/卸载', 'Ruby lamp · click to umount') + ' ' + holdTip;
+      case 'lamp':   return state.lampPhase !== 'upright'
+        ? t('被打翻的 Ruby 红宝石台灯 · 点击扶正', 'Tipped Ruby lamp · click to right it')
+        : (state.layout.lampLit === false
+            ? t('Ruby 红宝石台灯（已关灯）· 点击拉绳开灯', 'Ruby lamp (OFF) · click pull-chain to turn on')
+            : t('Ruby 红宝石台灯 · 点击拉绳关灯', 'Ruby lamp (ON) · click pull-chain to turn off')) + ' ' + holdTip;
       case 'library':
         if (state.layout.sticker === 'peeled') return t('B / C / D 精装手记（已撕掉 C++ 贴纸！）· 点书堆翻文章，点 D 贴正 C++', 'B / C / D Field Notes (sticker peeled!) · click books to read, click D to stick C++') + ' ' + holdTip;
         if (state.layout.sticker === 'straight') return t('B / C / C++ 精装手记（贴纸已严丝合缝盖住 D）· 点书堆翻文章，点贴纸掀开一角', 'B / C / C++ Field Notes (covering D neatly) · click books to read, click label to curl corner') + ' ' + holdTip;
@@ -1037,6 +1181,8 @@
       case 'vine-l': return t('绿萝垂藤 · 可沿窗顶横梁自由拖动', 'Hanging vine · drag along top beam') + ' ' + holdTip;
       case 'vine-r': return t('小白花垂藤 · 可沿窗顶横梁自由拖动', 'Blossom vine · drag along top beam') + ' ' + holdTip;
       case 'chime':  return t('日式玻璃风铃 · 点击轻摇', 'Glass wind chime · click to ring') + ' ' + holdTip;
+      case 'blackcat': return t('PID 11 · void* 黑猫 · 点击对视', 'PID 11 · void* black cat · click to pet') + ' ' + holdTip;
+      case 'calico': return t('PID 10 · 三花团子 · 点击听呼噜', 'PID 10 · calico loaf · click to pet') + ' ' + holdTip;
       case 'note':   return (state.layout.noteText ? `📝 ${state.layout.noteText} · ` : '') + t('点击编辑便签', 'Click to edit note') + ' ' + holdTip;
       default: return labelOf(id);
     }
@@ -1107,18 +1253,21 @@
             '<button type="button" class="plaque-btn" data-plaque="lang"></button>' +
           '</div>';
         el.addEventListener('click', e => {
-          if (state.editing) return;
           const btn = e.target.closest('[data-plaque]');
           if (!btn) return;
-          e.stopPropagation();
           const act = btn.dataset.plaque;
+          if (state.editing) {
+            if (act === 'arrange') { e.stopPropagation(); finishEditing(true); }
+            return;
+          }
+          e.stopPropagation();
           if (act === 'back') returnToBlog();
           else if (act === 'arrange') setEditing(true);
           else if (act === 'lang') { cfg.language = isEn() ? 'zh' : 'en'; render(); }
         });
       }
 
-      // 整理模式右上角迷你删除/收起按钮（挂牌/挂钟/任意小物皆可收进物品箱！）
+      // 整理模式右上角迷你卸载按钮（图形化 umount，统一收进物品箱！）
       const rm = document.createElement('span');
       rm.className = 'prop-remove';
       rm.textContent = '×';
@@ -1128,8 +1277,7 @@
         if (!state.editing) return;
         if (meta.core) { state.mounted.delete(meta.id); state.layout.items[meta.id].on = false; }
         else state.layout.items[meta.id].on = false;
-        saveLayout();
-        showToast(labelOf(meta.id) + t(' 已收进物品箱（长按任意物件 0.5 秒随时可找回）', ' stored (hold any item 0.5s to reopen inventory)'));
+        showToast(`umount ${meta.id} · ${labelOf(meta.id)}` + t(' 已卸载回物品箱', ' unmounted to inventory'));
         render();
       });
       el.appendChild(rm);
@@ -1167,6 +1315,7 @@
     el.addEventListener('pointerdown', e => {
       if (e.button !== 0) return;
       if (e.target.classList.contains('prop-remove')) return;
+      if (state.editing && e.target.closest('[data-plaque=arrange]')) return;
       if (meta.core && !has(meta.id)) return;
       pointerId = e.pointerId;
       startX = e.clientX;
@@ -1221,7 +1370,7 @@
       try { el.releasePointerCapture(e.pointerId); } catch {}
       if (moved) {
         suppressClick = true;
-        saveLayout();
+        if (!state.editing) saveLayout();
       }
     };
     el.addEventListener('pointerup', endPointer);
@@ -1240,9 +1389,11 @@
     const geom = tipped ? meta.tipped : meta;
     if (!meta.widget) {
       const stk = state.layout.sticker || 'crooked';
+      const lampOff = meta.id === 'lamp' && !tipped && state.layout.lampLit === false;
       const sprite = tipped ? 'lamp-tipped'
+        : (lampOff ? 'lamp-off'
         : (meta.id === 'switch' && state.layout.switchOn ? 'switch-on'
-        : (meta.id === 'library' && stk !== 'crooked' ? `library-${stk}` : meta.id));
+        : (meta.id === 'library' && stk !== 'crooked' ? `library-${stk}` : meta.id)));
       el.style.setProperty('--day', `url("art/items/${sprite}.png")`);
       el.style.setProperty('--night', `url("art/items/${sprite}-night.png")`);
     }
@@ -1274,8 +1425,8 @@
     backBtn.parentElement.hidden = !showBack;
     backBtn.textContent = t('← 返回博客', '← Blog');
     backBtn.title = t('返回个人主页', 'Return to blog home');
-    arrBtn.textContent = t('整理书桌', 'Arrange');
-    arrBtn.title = t('自由拖拽物件与打开物品箱', 'Drag items & open inventory');
+    arrBtn.textContent = state.editing ? t('保存退出', 'Save') : t('整理书桌', 'Arrange');
+    arrBtn.title = state.editing ? t('保存布局并退出整理', 'Save layout & exit') : t('自由拖拽物件与打开物品箱', 'Drag items & open inventory');
     langBtn.textContent = isEn() ? '中文' : 'EN';
     langBtn.title = isEn() ? '切换为中文' : 'Switch to English';
     // 无返回按钮行时挂牌略矮一点更紧凑
@@ -1287,6 +1438,46 @@
   function renderDock() {
     const list = $('#dock-list');
     list.textContent = '';
+    // 先放两大核心固定挂载点：复古电脑 & 橘猫 (PID 9)，支持整理模式直接挂载/卸载！
+    const fixedEntries = [
+      { id: 'machine', thumb: 'machine-icon', zh: '复古电脑', en: 'CRT PC' },
+      { id: 'cat',     thumb: 'cat-icon',     zh: '橘猫 PID 9', en: 'Cat PID 9' },
+    ];
+    for (const f of fixedEntries) {
+      const on = has(f.id);
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'dock-item';
+      b.setAttribute('aria-pressed', String(on));
+      b.title = (isEn() ? f.en : f.zh) + (on ? t(' · 点击卸载', ' · click to umount') : t(' · 点击挂载', ' · click to mount'));
+      const img = document.createElement('img');
+      img.className = 'dock-thumb';
+      img.src = `art/items/${f.thumb}.png`;
+      img.alt = '';
+      const span = document.createElement('span');
+      span.textContent = isEn() ? f.en : f.zh;
+      b.append(img, span);
+      b.addEventListener('click', () => {
+        if (f.id === 'machine') {
+          if (on) { tryUnmountMachine(true); return; }
+          state.mounted.add('machine');
+          if (has('cat') && state.perch === 'home') state.perch = 'monitor';
+          showToast(t('mount machine · 复古电脑已重新挂载', 'mount machine · CRT PC mounted'));
+        } else {
+          if (on) {
+            state.mounted.delete('cat');
+            showToast(t('umount cat · 橘猫（PID 9）已卸载回物品箱', 'umount cat · PID 9 cat unmounted'));
+          } else {
+            state.mounted.add('cat');
+            state.perch = has('machine') ? 'monitor' : has('studio') ? 'desk' : 'home';
+            showToast(t('mount cat · 橘猫（PID 9）跳回桌上了！', 'mount cat · PID 9 cat is back!'));
+          }
+        }
+        render();
+      });
+      list.appendChild(b);
+    }
+
     for (const meta of ITEM_CATALOG) {
       if (meta.id === 'plaque' && document.documentElement.dataset.we === 'true') continue;
       const slot = state.layout.items[meta.id];
@@ -1311,7 +1502,6 @@
         } else {
           slot.on = !slot.on;
         }
-        saveLayout();
         render();
       });
       list.appendChild(b);
@@ -1420,11 +1610,12 @@
     $('#ro-toggle-btn').dataset.run = state.ro ? 'mount -o rw ~/world' : 'mount -o ro ~/world';
     cmdInput.placeholder = t('点击按钮或输入命令…', 'Click buttons or type…');
 
-    $('#edit-label').textContent = t('整理模式 · 拖拽摆放，点右上角 × 收起，或从下方物品箱拿取', 'Arrange Mode · drag to place, × to store, or pick below');
+    $('#edit-label').textContent = t('整理模式 · 拖拽摆放，点 × 卸载，从下方物品箱挂载（支持保存或放弃）', 'Arrange · drag to move, × to umount, dock to mount');
     $('#share-layout-btn').textContent = isWebMode() ? t('复制分享链接', 'Share URL') : t('复制布局码', 'Copy Code');
     $('#import-toggle-btn').textContent = t('导入布局', 'Import');
     $('#reset-layout-btn').textContent = t('恢复默认', 'Reset');
-    $('#edit-done-btn').textContent = t('完成锁定', 'Done');
+    $('#edit-cancel-btn').textContent = t('放弃修改', 'Discard');
+    $('#edit-done-btn').textContent = t('保存退出', 'Save & Exit');
     $('#import-input').placeholder = t('粘贴分享链接或布局短码', 'Paste share URL or layout code');
     $('#import-apply-btn').textContent = t('应用', 'Apply');
     $('#note-ed-title').textContent = t('木墙小便签', 'Wall Sticky Note');
@@ -1436,7 +1627,7 @@
     $('#shared-keep-btn').textContent = t('存为我的布局', 'Save as mine');
     $('#shared-mine-btn').textContent = t('切回我的书桌', 'Back to mine');
 
-    const lampOn = itemVisible('lamp');
+    const lampOn = itemVisible('lamp') && state.layout.lampLit !== false;
     stage.toggleAttribute('data-noroom', !has('studio'));
     stage.toggleAttribute('data-nolamp', !lampOn);
     stage.toggleAttribute('data-empty', !has('landscape'));
@@ -1465,7 +1656,7 @@
       const slot = state.layout.items[meta.id];
       const vis = itemVisible(meta.id);
       const rm = el.querySelector('.prop-remove');
-      if (rm) rm.title = t('收进物品箱', 'Store in inventory');
+      if (rm) rm.title = t('卸载回物品箱 (umount)', 'Unmount to inventory');
       if (meta.core && slot.on && !has(meta.id)) {
         el.hidden = false;
         el.setAttribute('data-unmounted', '');
@@ -1593,10 +1784,34 @@
     b.addEventListener('click', () => { const target = $('#' + b.dataset.close); if (target) target.hidden = true; render(); });
   }
 
+  $('#pc-remove-btn').title = t('卸载复古电脑 (umount machine)', 'Unmount CRT PC');
+  $('#pc-remove-btn').addEventListener('pointerdown', e => e.stopPropagation());
+  $('#pc-remove-btn').addEventListener('click', e => {
+    e.stopPropagation();
+    if (state.editing) tryUnmountMachine(true);
+  });
+  $('#cat-remove-btn').title = t('卸载橘猫 PID 9 (umount cat)', 'Unmount PID 9 cat');
+  $('#cat-remove-btn').addEventListener('pointerdown', e => e.stopPropagation());
+  $('#cat-remove-btn').addEventListener('click', e => {
+    e.stopPropagation();
+    if (!state.editing) return;
+    state.mounted.delete('cat');
+    showToast(t('umount cat · 橘猫（PID 9）已卸载回物品箱', 'umount cat · PID 9 cat unmounted'));
+    render();
+  });
+  // 整理模式下点击画布空白处：若无改动直接退出；若有改动则温和提示选择保存或放弃，防止误丢/误存
+  scene.addEventListener('click', e => {
+    if (!state.editing) return;
+    if (e.target.closest('.prop,.fixed-remove,.cat,.screen')) return;
+    if (!isEditDirty()) finishEditing(false);
+    else showToast(t('有未保存的改动：点上方「保存退出」保存，或「放弃修改」撤销', 'Unsaved changes: click "Save & Exit" or "Discard" above'));
+  });
+
   $('#arrange-open-btn').addEventListener('click', () => setEditing(true));
   $('#sticker-toggle-btn').addEventListener('click', () => cycleSticker());
   $('#notes-arrange-btn').addEventListener('click', () => setEditing(true));
-  $('#edit-done-btn').addEventListener('click', () => setEditing(false));
+  $('#edit-cancel-btn').addEventListener('click', () => finishEditing(false));
+  $('#edit-done-btn').addEventListener('click', () => finishEditing(true));
 
   $('#share-layout-btn').addEventListener('click', () => {
     if (isWebMode()) {
@@ -1631,8 +1846,8 @@
     state.mounted = new Set(OBJECT_IDS);
     state.lampPhase = 'upright';
     state.viewingShared = false;
-    saveLayout();
-    showToast(t('已恢复默认书桌布局', 'Reset to default desk layout'));
+    if (!state.editing) saveLayout();
+    showToast(t('已恢复默认书桌预览（点「保存退出」生效，或「放弃修改」撤销）', 'Default desk previewed (Save to keep, Discard to revert)'));
     render();
   });
 
@@ -1699,7 +1914,7 @@
     if (['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
     if (e.key === 'Escape') {
       const anyOpen = ![shellPanel, notesPanel, mousePanel, noteEditor].every(p => p.hidden);
-      if (state.editing) setEditing(false);
+      if (state.editing) finishEditing(false);
       else if (anyOpen) { closeAllPanels(); render(); }
       else if (IS_EMBED) returnToBlog();
     }
@@ -1765,8 +1980,9 @@
       if (parsed.theme && !themeP) { cfg.themeMode = parsed.theme; applyTheme(); }
     }
   } else if (pickParam('showcase') === '1') {
-    for (const id of ['switch', 'duck', 'speaker', 'ferris', 'cactus', 'soda', 'note']) state.layout.items[id].on = true;
+    for (const id of ['switch', 'duck', 'speaker', 'ferris', 'cactus', 'soda', 'note', 'blackcat', 'calico']) state.layout.items[id].on = true;
   }
+  if (pickParam('lamp') === 'off') state.layout.lampLit = false;
   if (pickParam('edit') === '1') setEditing(true);
   if (pickParam('empty') === '1') state.mounted.delete('landscape');
   const stkP = pickParam('sticker');

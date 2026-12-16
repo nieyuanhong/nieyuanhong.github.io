@@ -39,7 +39,10 @@
     <span class="bap-fx" id="bap-fx" aria-hidden="true"></span>
 
     <!-- 固定主机/鼠标/猫交互热区 -->
-    <button class="hotspot cat" type="button" id="cat-btn" data-key="cat"></button>
+    <button class="hotspot cat" type="button" id="cat-btn" data-key="cat">
+      <span class="prop-remove fixed-cat-rm" id="cat-remove-btn" role="button" tabindex="0">×</span>
+    </button>
+    <button type="button" class="fixed-remove" id="pc-remove-btn" aria-label="Unmount PC">×</button>
     <button class="hotspot screen" type="button" id="screen-btn" data-key="screen">
       <span class="terminal" aria-hidden="true"></span>
       <span class="cat-mash" id="cat-mash" aria-hidden="true"></span>
@@ -71,6 +74,7 @@
       <button type="button" id="share-layout-btn"></button>
       <button type="button" id="import-toggle-btn"></button>
       <button type="button" id="reset-layout-btn"></button>
+      <button type="button" class="edit-cancel" id="edit-cancel-btn"></button>
       <button type="button" class="edit-done" id="edit-done-btn"></button>
     </div>
     <form class="import-row" id="import-row" hidden>
