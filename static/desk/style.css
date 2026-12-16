@@ -342,23 +342,26 @@ button:focus-visible {outline:2px solid var(--mint);outline-offset:2px}
 
 .cartridge {
   position:absolute;display:block;pointer-events:none;
-  left:10%;top:34%;width:58%;height:190%;
+  left:11.54%;top:36.36%;width:60.26%;height:213.6%;
   background:url("art/disk-mountain.png") center/100% 100% no-repeat;
-  transform-origin:top;transform:translateY(-26%) scaleY(.28);
-  clip-path:inset(66% 0 0);
-  transition:transform .46s ease-in-out, clip-path .46s ease-in-out;
+  transform-origin:center top;
+  transform:translateY(-38.6%) scaleY(.45);
+  clip-path:inset(85% 0 0);
+  transition:transform .38s cubic-bezier(.22, 1.12, .36, 1), clip-path .38s ease, filter .2s;
 }
 [data-empty] .cartridge {
-  transform:translate(-300%, 104%) skewX(-32deg) scaleY(.44);
-  clip-path:inset(0);box-shadow:-2px 6px 0 rgba(64,36,55,.5);
+  transform:translateY(-18.55%) scaleY(.58);
+  clip-path:inset(32% 0 0);
+  filter:drop-shadow(0 4px 2px rgba(24,14,28,.55));
 }
-:root[data-theme=night] .cartridge {filter:brightness(.78)}
+:root[data-theme=night] .cartridge {filter:brightness(.82)}
+:root[data-theme=night] [data-empty] .cartridge {filter:brightness(.84) drop-shadow(0 4px 2px rgba(10,8,20,.68))}
 .drive::after {
-  content:"";position:absolute;left:76%;top:26%;width:16%;height:48%;border-radius:2px;pointer-events:none;
+  content:"";position:absolute;left:78.2%;top:22.7%;width:16.7%;height:54.5%;border-radius:2px;pointer-events:none;
 }
 .drive:hover::after {box-shadow:0 0 0 2px #fff8bf,0 0 12px 3px #ff9438}
-[data-empty] .drive::before {content:"";position:absolute;left:-170%;top:120%;width:85%;height:190%}
-[data-empty] .drive:hover .cartridge {filter:brightness(1.14)}
+[data-empty] .drive::before {content:"";position:absolute;left:10%;top:36%;width:63%;height:100%}
+[data-empty] .drive:hover .cartridge {filter:brightness(1.14) drop-shadow(0 4px 2px rgba(24,14,28,.55))}
 
 /* 橘猫（PID 9）全部活泼姿态 */
 .cat {
