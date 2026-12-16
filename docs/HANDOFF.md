@@ -16,11 +16,17 @@ personal-site (Hugo + GitHub Pages)
 ├── static/world.css               # 横幅样式、全屏展开态 (.is-full)、左侧面板打开态 (.banner-panel-open)
 ├── static/world.js                # 父子页 postMessage 桥接（横幅 <-> 全屏 0ms 切换、主题双向同步、滚至文章区）
 ├── static/art/                    # 仅保留 2 个文件（3.0 KiB）：disks-atlas.webp（8 张文章软盘）+ disk.png（favicon）
-├── static/desk/                   # 统一互动像素书桌引擎（由外部壁纸源目录同步而来）
+├── static/desk/                   # 统一互动像素书桌前端源码与运行时资源
 │   ├── index.html
 │   ├── style.css
 │   ├── wallpaper.js
 │   └── art/                       # 15 个无损 WebP 合图/条带（77.2 KiB）+ atlas.js（0.8 KiB）
+├── tools/desk/                    # 像素画 Python 生成源码与 Wallpaper Engine 打包工具（不进入 Hugo 发布）
+│   ├── artwork/                   # wallpaper_art.py / cat_poses.py / items_art.py（全相对路径）
+│   ├── base_sprites/              # 5 张基础原始精灵（~7.5 KiB）
+│   ├── build_all.py               # 一键从零生成全部素材并打包无损 WebP 合图直出 static/desk/art/
+│   ├── export_we.py               # 一键导出纯离线 Wallpaper Engine HTML 壁纸包
+│   └── project.json               # Wallpaper Engine 清单
 ├── content/posts/                 # 8 篇中英双语硬核文件系统实证文章
 └── docs/
     ├── MOUNT_WORLD_PLAN.md        # 早期分期设计方案
@@ -28,9 +34,7 @@ personal-site (Hugo + GitHub Pages)
     └── HANDOFF.md                 # 本文档
 ```
 
-> **重要提醒（新设备迁移必看）**：
-> - `personal-site` 仓库已完整推送到 GitHub `origin/main`，新设备直接 `git clone` 即可继续维护网站、文章与 `static/desk/` 前端代码。
-> - **像素画 Python 生成源码与 Wallpaper Engine 打包目录**（原旧设备上的兄弟目录 `mount-world-wallpaper/`，含 `project.json`、`artwork/wallpaper_art.py`、`artwork/cat_poses.py`、`artwork/items_art.py`、`scripts/build_atlas.py`、`scripts/sync_to_site.py`）目前是**纯本地目录，尚未关联 Git 远端**。如需在新设备重新绘制像素精灵或打包 Wallpaper Engine 创意工坊，请先将该目录拷贝或单独推送到仓库。
+> **单仓库开箱即用**：所有博客页面、书桌前端代码、像素画 Python 生成脚本、合图打包脚本与 Wallpaper Engine 清单已全部合并进本仓库并推送到 GitHub `origin/main`（全相对路径，跨平台零配置），新设备只需 `git clone` 本仓库即可直接继续开发。
 
 ---
 
@@ -86,26 +90,28 @@ node --check static/desk/wallpaper.js
 git push origin main
 ```
 
-### 3. 如已拷贝 `mount-world-wallpaper/` 源目录
-1. 修改 `artwork/*.py` 或 `index.html` / `style.css` / `wallpaper.js`。
-2. 调整 `scripts/sync_to_site.py` 中的 `SRC` / `DST` 为新设备路径后运行：
-   ```bash
-   python scripts/sync_to_site.py
-   ```
-   脚本会自动重新打包 `scene-atlas*.webp`、`items-atlas*.webp`、`cats-atlas*.webp`、`art/atlas.js` 并同步至 `personal-site/static/desk/`。
+### 3. 修改像素画与导出 Wallpaper Engine 壁纸包
+```bash
+pip install pillow
+
+# 修改 tools/desk/artwork/*.py 后，一键从零重建并更新 static/desk/art/ 无损 WebP 合图
+python tools/desk/build_all.py
+
+# 一键导出独立的 Wallpaper Engine 壁纸包（默认输出到 tools/desk/dist-we/，已 gitignore）
+python tools/desk/export_we.py
+```
 
 ---
 
 ## 四、后续可继续推进的事项（按优先级）
 
-1. **备份/仓库化 `mount-world-wallpaper/`**：给独立壁纸源目录建立独立 Git 仓库，方便后续迭代像素画与发布到 Steam Wallpaper Engine 创意工坊。
-2. **回到硬核技术文章与社区推广**：
+1. **回到硬核技术文章与社区推广**：
    - 现有 8 篇中英双语技术文章已全部上线，可结合交互书桌和实验台挑选代表作（如 `first-pass` / `decompression` / `zstd-checkpoint` / `git-untracked-cache`）发布至 HN / Reddit / V2EX / 掘金。
    - 可将文章配套复现脚本整理到独立公开脚本仓库或 Gist，方便读者一键拉取验证。
-3. **书桌可选增强（按兴趣与反馈决定）**：
+2. **书桌可选增强（按兴趣与反馈决定）**：
    - 季节 / 天气窗景 Overlay（下雨滴落窗玻璃、飘雪等）；
    - 更多趣味物件或与文章联动的彩蛋；
-   - Wallpaper Engine 创意工坊正式打包上传（已在 `mount-world-wallpaper/project.json` 配好属性开关与音频响应）。
+   - Wallpaper Engine 创意工坊正式打包上传（运行 `python tools/desk/export_we.py` 即可生成完整目录）。
 
 ---
 

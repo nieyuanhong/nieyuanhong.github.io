@@ -1,0 +1,83 @@
+{
+  "contentrating": "Everyone",
+  "description": "mount ~/world — An interactive pixel-art developer desk wallpaper where every object is an independent mount point.\n\nClick the orange cat (PID 9), eject the lake floppy disk, unmount the JAVA coffee mug, Ruby crystal lamp, Python snake cable, node_modules plant, or even the entire room and watch the remaining items float in zero gravity. Flip the tri-mode mouse to switch between USB, Bluetooth, and 2.4G. Supports automatic day/night cycle, subtle audio glow, and an offline bookshelf of filesystem field notes.\n\nWeb edition & full interactive terminal: https://nieyuanhong.github.io/",
+  "file": "index.html",
+  "general": {
+    "supportsaudioprocessing": true,
+    "properties": {
+      "thememode": {
+        "order": 100,
+        "text": "日夜主题 / Day-Night Theme",
+        "type": "combo",
+        "value": "auto",
+        "options": [
+          { "label": "跟随系统时间 / Auto (06:00-19:00)", "value": "auto" },
+          { "label": "常驻日间 / Always Day", "value": "day" },
+          { "label": "常驻夜间 / Always Night", "value": "night" }
+        ]
+      },
+      "language": {
+        "order": 110,
+        "text": "界面语言 / Language",
+        "type": "combo",
+        "value": "auto",
+        "options": [
+          { "label": "自动 / Auto", "value": "auto" },
+          { "label": "中文 / Chinese", "value": "zh" },
+          { "label": "English", "value": "en" }
+        ]
+      },
+      "catbehavior": {
+        "order": 115,
+        "text": "橘猫性格 / Cat Personality",
+        "type": "combo",
+        "value": "playful",
+        "options": [
+          { "label": "活泼巡逻（会踩键盘/玩鼠标/蘸咖啡/推台灯） / Playful", "value": "playful" },
+          { "label": "安静打盹（仅点击时互动） / Calm", "value": "calm" }
+        ]
+      },
+      "showclock": {
+        "order": 120,
+        "text": "显示木墙像素挂钟 / Show Wall Clock",
+        "type": "bool",
+        "value": true
+      },
+      "showdecor": {
+        "order": 125,
+        "text": "显示左侧轻装饰（软盘盒与垂藤） / Show Left Desk Decor",
+        "type": "bool",
+        "value": true
+      },
+      "showhints": {
+        "order": 130,
+        "text": "悬停显示物件提示 / Hover Object Hints",
+        "type": "bool",
+        "value": true
+      },
+      "audioreactive": {
+        "order": 140,
+        "text": "夜间红宝石台灯轻音频呼吸 / Subtle Ruby Audio Glow",
+        "type": "bool",
+        "value": true
+      },
+      "syncposts": {
+        "order": 150,
+        "text": "同步作者新文章目录（可选，默认纯离线） / Sync Field Notes (Opt-in)",
+        "type": "bool",
+        "value": false
+      }
+    }
+  },
+  "preview": "preview.png",
+  "tags": [
+    "Pixel art",
+    "Retro",
+    "Relaxing",
+    "Technology",
+    "Landscape"
+  ],
+  "title": "mount ~/world — Interactive Pixel Desk",
+  "type": "web",
+  "version": 1
+}
