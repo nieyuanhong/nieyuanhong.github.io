@@ -6,7 +6,6 @@
   <section>
     <div class="heading"><h2>{{ if $zh }}最新文章{{ else }}Latest writing{{ end }}</h2>
     <a href="{{ (site.GetPage "/posts").RelPermalink }}">{{ if $zh }}全部文章{{ else }}All articles{{ end }} {{ partial "icon" "arrow" }}</a></div>
-    <button id="restore-library" type="button" hidden>{{ if $zh }}挂载文章库{{ else }}Mount library{{ end }} <code>mount ~/library</code></button>
     <div id="shelf">{{ partial "entries" $posts }}</div>
   </section>
   <aside>

@@ -69,6 +69,21 @@ button:focus-visible {outline:2px solid var(--mint);outline-offset:2px}
   filter:brightness(.62) saturate(.82) contrast(1.06);
 }
 
+/* 博客首页横幅嵌入态（?banner=1）：右对齐清爽展示，隐藏墙面挂钟/挂牌/兜底条，展开全屏后瞬间还原 */
+:root[data-banner="1"] #stage {justify-content:flex-end}
+:root[data-banner="1"] .wing-right {display:none !important}
+@media (max-width: 720px) {
+  :root[data-banner="1"] .wing-left {display:none !important}
+  :root[data-banner="1"] #stage {justify-content:center}
+  :root[data-banner="1"] .scene {width:100vw;height:calc(100vw * 9 / 16)}
+}
+:root[data-banner="1"] .prop[data-prop=clock],
+:root[data-banner="1"] .prop[data-prop=plaque],
+:root[data-banner="1"] #shared-banner,
+:root[data-banner="1"] #void-rescue {display:none !important}
+:root[data-banner="1"] .hint-pill {bottom:10px;font-size:12px}
+:root[data-banner="1"] .toast {bottom:18px;font-size:12.5px}
+
 .layer {
   position:absolute;inset:0;pointer-events:none;z-index:10;
   background-image:url("art/scene-atlas.webp");

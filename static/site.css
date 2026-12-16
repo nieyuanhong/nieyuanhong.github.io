@@ -3,7 +3,6 @@
 :root {
   --bg:#fffefa; --ink:#172f39; --muted:#51636a; --soft:#63737a;
   --rule:#dedfd8; --accent:#08796e; --paper:#f3f6f0; --track:#dce6de;
-  --cat:url("art/home-cats.webp");
   --sky:#f8f5e9; --mist:#fffbed;
   --code-k:#9e341c; --code-t:#086960; --code-f:#1b5299; --code-s:#2a6834;
   --code-m:#7a3b8c; --code-o:#824912; --code-p:#4d6068; --code-v:#1d4f63;
@@ -14,7 +13,6 @@
   color-scheme:dark;
   --bg:#101b2a; --ink:#f4f3ec; --muted:#c0d1db; --soft:#9db4be;
   --rule:#2d4050; --accent:#68d6bc; --paper:#172739; --track:#30475a;
-  --cat:url("art/home-cats-night.webp");
   --sky:#14253b; --mist:#ffe2c1;
   --code-k:#ff9b70; --code-t:#68d6bc; --code-f:#7fc4ff; --code-s:#9ce08b;
   --code-m:#d9a6ff; --code-o:#ffd27d; --code-p:#9db4be; --code-v:#b7e4f9;

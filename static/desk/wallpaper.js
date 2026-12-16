@@ -8,6 +8,14 @@
   const SITE_BASE = 'https://nieyuanhong.github.io';
   const IS_HTTP = location.protocol === 'http:' || location.protocol === 'https:';
   const IS_EMBED = window.parent !== window;
+  const isBanner = () => document.documentElement.dataset.banner === '1';
+  function ensureExpanded() {
+    if (!isBanner()) return;
+    delete document.documentElement.dataset.banner;
+    if (IS_EMBED) {
+      try { window.parent.postMessage({ type: 'mount-world:expand' }, '*'); } catch {}
+    }
+  }
   const FEED_URL = IS_HTTP ? '/zh/index.json' : SITE_BASE + '/zh/index.json';
   const LAYOUT_KEY = 'mount-world-wp:layout:v2';
   const W = 640, H = 360;
@@ -776,6 +784,7 @@
   }
   function setEditing(on) {
     if (on) {
+      ensureExpanded();
       if (!state.editing) editSnapshot = takeEditSnapshot();
       state.editing = true;
       closeAllPanels();
@@ -935,6 +944,7 @@
   }
 
   function openPanel(id) {
+    ensureExpanded();
     if (state.editing) setEditing(false);
     for (const p of [shellPanel, notesPanel, mousePanel, noteEditor]) p.hidden = p.id !== id;
   }
@@ -1985,6 +1995,28 @@
     });
   }
 
+  // === 父页面消息桥接（支持首页横幅 <-> 全屏书桌无感展开/收起、主题实时同步） ===
+  window.addEventListener('message', e => {
+    const d = e.data;
+    if (!d || typeof d !== 'object') return;
+    if (d.type === 'mount-world:theme' && (d.theme === 'day' || d.theme === 'night')) {
+      cfg.themeMode = d.theme;
+      applyTheme();
+      render();
+    } else if (d.type === 'mount-world:mode') {
+      if (d.banner) {
+        if (state.editing) finishEditing(false);
+        closeAllPanels();
+        document.documentElement.dataset.banner = '1';
+      } else {
+        delete document.documentElement.dataset.banner;
+        if (d.openShell) openPanel('shell-panel');
+        if (d.edit) setEditing(true);
+      }
+      render();
+    }
+  });
+
   // === 初始化 + 读取 URL / Hash 参数（支持 ?d= 或 #d= 分享布局直达！） ===
   applyTheme();
   say(t('提示：长按任意物件或屏幕 0.5 秒可整理书桌；点太阳/月亮切日夜；试着先卸载电脑看看？',
@@ -1994,6 +2026,7 @@
   const qParams = new URLSearchParams(location.search);
   const pickParam = k => hParams.get(k) || qParams.get(k);
 
+  if (pickParam('banner') === '1') document.documentElement.dataset.banner = '1';
   const langP = pickParam('lang');
   if (langP === 'zh' || langP === 'en') cfg.language = langP;
   const themeP = pickParam('theme');
