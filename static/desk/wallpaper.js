@@ -242,11 +242,12 @@
     if (cfg.themeMode === 'auto') applyTheme();
   }
 
-  function showToast(msg) {
+  function showToast(msg, ms) {
     toastEl.textContent = msg;
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+    const stay = ms || Math.max(4800, Math.min(8200, 3400 + String(msg || '').length * 95));
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), stay);
   }
 
   function copyText(text, customMsg) {
@@ -877,18 +878,59 @@
     location.href = isEn() ? '/en/' : '/zh/';
   }
 
+  const STICKER_QUIPS = {
+    peeled: {
+      zh: [
+        '撕下来了！破案了——这本本来叫 D 语言，当年只是 C 抢先点了个后置自增。',
+        '纸包不住火，贴纸也盖不住 D。某处的 dmd 编译器正在书脊里默默流泪。',
+        '真相大白：B → C → D 才是字母表正统，C++ 只是贴在封面上抢了二十年班。',
+      ],
+      en: [
+        'Peeled off! Case closed—it was D all along; C just post-incremented before D could ship.',
+        "You can't hide D forever. Somewhere, dmd is quietly tearing up.",
+        'Truth revealed: B → C → D is alphabet canon. C++ just taped over the spine for 20 years.',
+      ],
+    },
+    straight: {
+      zh: [
+        '强迫症极度舒适：C++ 已严丝合缝贴正！历史被成功篡改，这里从来没有过 D 语言。',
+        '贴平了！只要贴纸足够正，C++26 就能假装自己是字母表里的合法公民。',
+        '已强行贴正。底下的 D 语言现已被标准委员会标记为“未定义行为”，请勿深究。',
+      ],
+      en: [
+        'OCD satisfied: C++ taped dead straight. History rewritten—there was never a D here.',
+        'Flattened! As long as the tape is straight, C++26 can pretend it belongs in the alphabet.',
+        'Straightened. The D language underneath is now officially Undefined Behavior.',
+      ],
+    },
+    crooked: {
+      zh: [
+        '贴纸又自己翘歪了——果然工业胶水也粘不住 C++ 委员会每三年塞进来的新特性。',
+        '才刚贴好又歪了！底下的 D 趁你眨眼，又偷偷往外挤出半个肩膀。',
+        '斜得让人手痒对吧？这张 C++ 贴纸显然是用 void* 随便强转粘上去的。',
+      ],
+      en: [
+        "It curled crooked again—even industrial glue can't hold every 3-year C++ committee feature.",
+        'Crooked already! D waited till you blinked and nudged a shoulder back out.',
+        'Maddeningly crooked, right? Clearly stuck on with a reckless void* cast.',
+      ],
+    },
+  };
+  const stickerQuipIdx = { peeled: 0, straight: 0, crooked: 0 };
+
   function stickerHoverHint() {
     const s = state.layout.sticker || 'crooked';
-    if (s === 'crooked') return t('歪斜的 C++ 贴纸下露出了 D 的一角 · 点击撕掉贴纸', 'Crooked C++ sticker peeking "D" underneath · click to peel off');
-    if (s === 'peeled') return t('原来是 D 语言！· 点击把 C++ 贴纸贴正盖上去', 'It was D all along! · click to stick C++ neatly over it');
-    return t('C++ 贴纸贴得严丝合缝 · 点击掀开一角偷看 D', 'C++ sticker pasted dead straight · click to curl a corner');
+    if (s === 'crooked') return t('这张 C++ 贴纸歪得让人手痒，底下还露着 D 的一角 · 点它撕下来！', 'Maddeningly crooked C++ sticker peeking "D" underneath · click to peel!');
+    if (s === 'peeled') return t('破案了，底下真的是 D 语言！· 再点一下把 C++ 贴纸强行贴正', 'Confirmed: it was D all along! · click again to tape C++ dead straight');
+    return t('C++ 贴纸贴得严丝合缝（假装无事发生）· 再点一下掀开一角', 'C++ taped dead straight (nothing to see here) · click to curl a corner');
   }
 
   function stickerStatusMsg() {
     const s = state.layout.sticker || 'crooked';
-    if (s === 'peeled') return t('撕掉了 C++ 贴纸！原来顶层本来就是 D 语言（再点贴纸位可贴正）', 'Peeled off the C++ sticker! The top volume was D all along (click again to stick straight)');
-    if (s === 'straight') return t('强迫症满足：C++ 贴纸已严丝合缝贴正，盖住 D（再点掀开一角）', 'Stuck the C++ sticker dead straight over D (click again to curl a corner)');
-    return t('贴纸左下角又翘起来了，D 探出了半个脑袋', 'A corner curled back up—D is peeking out again');
+    const bank = STICKER_QUIPS[s][isEn() ? 'en' : 'zh'];
+    const msg = bank[stickerQuipIdx[s] % bank.length];
+    stickerQuipIdx[s] = (stickerQuipIdx[s] + 1) % bank.length;
+    return msg;
   }
 
   function cycleSticker(forced = null) {
@@ -902,7 +944,7 @@
       if (fly) { fly.classList.remove('peeling'); void fly.offsetWidth; fly.classList.add('peeling'); }
     }
     saveLayout();
-    showToast(stickerStatusMsg());
+    showToast(stickerStatusMsg(), 6400);
     render();
   }
 
