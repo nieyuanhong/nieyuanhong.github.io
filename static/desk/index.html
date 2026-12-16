@@ -10,14 +10,14 @@
 <main id="stage" aria-label="mount ~/world interactive desktop">
   <div class="wing wing-left" aria-hidden="true"></div>
   <div class="scene" id="scene" data-perch="monitor">
-    <!-- 固定环境像素层（640x360） -->
-    <div class="layer" data-part="landscape" style="--day:url('art/landscape.png');--night:url('art/landscape-night.png')"></div>
-    <div class="layer" data-part="lua" style="--day:url('art/lua.png');--night:url('art/lua-night.png')"></div>
-    <div class="layer grid" data-part="grid" style="--day:url('art/grid.png');--night:url('art/grid-night.png')"></div>
-    <div class="layer" data-part="studio" style="--day:url('art/studio.png');--night:url('art/studio-night.png')"></div>
-    <div class="layer layer-machine" data-part="machine" style="--day:url('art/machine.png');--night:url('art/machine-night.png')"></div>
-    <div class="layer layer-cable" data-part="cable" style="--day:url('art/cable.png');--night:url('art/cable-night.png')"></div>
-    <div class="layer layer-mouse" data-part="mouse" style="--day:url('art/mouse.png');--night:url('art/mouse-night.png')"></div>
+    <!-- 固定环境像素层（640x360 × 7 拼合为单张无损 WebP 雪碧图 scene-atlas） -->
+    <div class="layer" data-part="landscape" style="--slice:0"></div>
+    <div class="layer" data-part="lua" style="--slice:1"></div>
+    <div class="layer grid" data-part="grid" style="--slice:2"></div>
+    <div class="layer" data-part="studio" style="--slice:3"></div>
+    <div class="layer layer-machine" data-part="machine" style="--slice:4"></div>
+    <div class="layer layer-cable" data-part="cable" style="--slice:5"></div>
+    <div class="layer layer-mouse" data-part="mouse" style="--slice:6"></div>
 
     <!-- 整理模式摆放区引导线（平时隐藏，拖动时浮现） -->
     <div class="zone zone-beam" aria-hidden="true"></div>
@@ -193,6 +193,7 @@
     </div>
   </section>
 </main>
+<script src="art/atlas.js"></script>
 <script src="wallpaper.js"></script>
 </body>
 </html>

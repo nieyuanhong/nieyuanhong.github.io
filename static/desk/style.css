@@ -10,22 +10,24 @@
   --amber:#ffc381;
   --line:#33505c;
   --mist:#fffbed;
-  --cat:url("art/cat.png");
-  --cat-kb:url("art/cat-keyboard.png");
-  --cat-coffee:url("art/cat-coffee.png");
-  --cat-mouse:url("art/cat-mouse.png");
-  --cat-lamp:url("art/cat-lamp.png");
+  --cat:url("art/cat.webp");
+  --cat-kb:url("art/cat-keyboard.webp");
+  --cat-coffee:url("art/cat-coffee.webp");
+  --cat-mouse:url("art/cat-mouse.webp");
+  --cat-lamp:url("art/cat-lamp.webp");
+  --items-atlas:url("art/items-atlas.webp");
   --mono:"Cascadia Mono","SFMono-Regular",Consolas,monospace;
   --audio:0;
 }
 :root[data-theme=night] {
   --bg:#09111d;
   --mist:#ffe2c1;
-  --cat:url("art/cat-night.png");
-  --cat-kb:url("art/cat-keyboard-night.png");
-  --cat-coffee:url("art/cat-coffee-night.png");
-  --cat-mouse:url("art/cat-mouse-night.png");
-  --cat-lamp:url("art/cat-lamp-night.png");
+  --cat:url("art/cat-night.webp");
+  --cat-kb:url("art/cat-keyboard-night.webp");
+  --cat-coffee:url("art/cat-coffee-night.webp");
+  --cat-mouse:url("art/cat-mouse-night.webp");
+  --cat-lamp:url("art/cat-lamp-night.webp");
+  --items-atlas:url("art/items-atlas-night.webp");
 }
 html,body {
   width:100%;height:100%;margin:0;overflow:hidden;
@@ -56,16 +58,16 @@ button:focus-visible {outline:2px solid var(--mint);outline-offset:2px}
 }
 .wing-left {
   flex:1.35 1 0;background-position:right top;
-  background-image:url("art/ext-left.png");
+  background-image:url("art/ext-left.webp");
 }
 .wing-right {
   flex:.65 1 0;background-position:left top;
-  background-image:url("art/ext-right.png");
+  background-image:url("art/ext-right.webp");
 }
-:root[data-theme=night] .wing-left {background-image:url("art/ext-left-night.png")}
-:root[data-theme=night] .wing-right {background-image:url("art/ext-right-night.png")}
-#stage[data-empty] .wing-left {background-image:url("art/ext-left-grid.png")}
-:root[data-theme=night] #stage[data-empty] .wing-left {background-image:url("art/ext-left-grid-night.png")}
+:root[data-theme=night] .wing-left {background-image:url("art/ext-left-night.webp")}
+:root[data-theme=night] .wing-right {background-image:url("art/ext-right-night.webp")}
+#stage[data-empty] .wing-left {background-image:url("art/ext-left-grid.webp")}
+:root[data-theme=night] #stage[data-empty] .wing-left {background-image:url("art/ext-left-grid-night.webp")}
 @media (min-aspect-ratio: 16/9) {
   #stage {justify-content:center}
   .wing {display:block}
@@ -77,20 +79,23 @@ button:focus-visible {outline:2px solid var(--mint);outline-offset:2px}
 
 .layer {
   position:absolute;inset:0;pointer-events:none;z-index:10;
-  background:var(--day) center/100% 100% no-repeat;
+  background-image:url("art/scene-atlas.webp");
+  background-repeat:no-repeat;
+  background-size:100% 700%;
+  background-position:0 calc(var(--slice, 0) * 100% / 6);
   transition:opacity .32s steps(6);
 }
 .layer-machine {z-index:266}
 .layer-cable   {z-index:274}
 .layer-mouse   {z-index:280}
-:root[data-theme=night] .layer {background-image:var(--night)}
+:root[data-theme=night] .layer {background-image:url("art/scene-atlas-night.webp")}
 .layer[data-off] {opacity:0}
 .scene:not([data-noroom]) :is([data-part=landscape],[data-part=lua],.grid) {
   clip-path:inset(0 0 32.5% 0);
 }
 .grid {
-  mask:url("art/tiles-wp.png") 0 0/1300% 100% no-repeat;
-  -webkit-mask:url("art/tiles-wp.png") 0 0/1300% 100% no-repeat;
+  mask:url("art/tiles-wp.webp") 0 0/1300% 100% no-repeat;
+  -webkit-mask:url("art/tiles-wp.webp") 0 0/1300% 100% no-repeat;
 }
 .scene.ready .grid {
   transition:mask-position .78s steps(12), -webkit-mask-position .78s steps(12), opacity .32s steps(6);
@@ -121,11 +126,10 @@ button:focus-visible {outline:2px solid var(--mint);outline-offset:2px}
 .props-layer {position:absolute;inset:0;pointer-events:none}
 .prop {
   position:absolute;pointer-events:auto;touch-action:none;
-  background-repeat:no-repeat;background-size:100% 100%;background-position:center;
-  background-image:var(--day);image-rendering:pixelated;
+  background-repeat:no-repeat;background-image:var(--items-atlas);
+  image-rendering:pixelated;
   transition:filter .16s, opacity .24s;
 }
-:root[data-theme=night] .prop {background-image:var(--night)}
 .prop:hover {filter:brightness(1.14)}
 .prop[data-unmounted] {
   background-image:none !important;opacity:.75;border-radius:6px;
@@ -366,7 +370,7 @@ button:focus-visible {outline:2px solid var(--mint);outline-offset:2px}
 .terminal {
   position:absolute;display:block;
   left:13.89%;top:16.30%;width:72.22%;height:58.70%;
-  background:url("art/terminal.png") 0 0/300% 100% no-repeat;
+  background:url("art/terminal.webp") 0 0/300% 100% no-repeat;
   pointer-events:none;
 }
 [data-empty] .terminal {background-position:50% 0}
@@ -387,7 +391,7 @@ button:focus-visible {outline:2px solid var(--mint);outline-offset:2px}
 .cartridge {
   position:absolute;display:block;pointer-events:none;
   left:11.54%;top:36.36%;width:60.26%;height:213.6%;
-  background:url("art/disk-mountain.png") center/100% 100% no-repeat;
+  background:url("art/disk-mountain.webp") center/100% 100% no-repeat;
   transform-origin:center top;
   transform:translateY(-38.6%) scaleY(.45);
   clip-path:inset(85% 0 0);
@@ -457,7 +461,7 @@ button:focus-visible {outline:2px solid var(--mint);outline-offset:2px}
   background-position:100% 0;animation:cat-aim .35s ease-in-out infinite alternate;
 }
 .scene[data-perch=lamp][data-lamp-phase=falling] .cat::before {background-position:0 0}
-.scene[data-perch=home] .cat::before {background-image:url("art/home-cat.png")}
+.scene[data-perch=home] .cat::before {background-image:url("art/home-cat.webp")}
 
 @keyframes cat-play {from {background-position:0% 0} to {background-position:200% 0}}
 @keyframes cat-aim {from {transform:translateY(0)} to {transform:translateY(-2px)}}
@@ -569,7 +573,11 @@ button:focus-visible {outline:2px solid var(--mint);outline-offset:2px}
 .dock-item[aria-pressed=true]::after {
   content:"";position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--mint);
 }
-.dock-thumb {width:42px;height:32px;object-fit:contain;image-rendering:pixelated;pointer-events:none}
+.dock-thumb-box {width:42px;height:32px;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.dock-thumb {
+  display:block;background-repeat:no-repeat;background-image:var(--items-atlas);
+  image-rendering:pixelated;pointer-events:none;
+}
 .dock-item span {max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 .hint-pill,.toast {

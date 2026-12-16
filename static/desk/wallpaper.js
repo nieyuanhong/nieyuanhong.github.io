@@ -707,7 +707,7 @@
     if (catItem && !catItem.core) {
       state.layout.items[id].on = on;
       saveLayout();
-      return say(labelOf(id) + (on ? t(' 已摆上。', ' placed.') : t(' 已收回物品箱。', ' stored in inventory.')), 'arrange');
+      return say(labelOf(id) + (on ? t(' 已挂载到桌面。', ' mounted.') : t(' 已卸载回物品箱。', ' unmounted to inventory.')), 'df -h');
     }
 
     if (!OBJECT_IDS.includes(id)) return say(t('未知挂载点：', 'Unknown mount: ') + path, 'df -h', true);
@@ -755,7 +755,7 @@
       return say((id === 'python' ? "ModuleNotFoundError: No module named 'cable'\n" : '') + mouseStatus(), next, !!connection());
     }
     if (id === 'machine') return say(t('电脑已卸载，终端还藏在贝壳里。', 'PC gone. The shell still lives in its seashell.'), has('studio') ? 'umount studio' : 'mount machine');
-    if (id === 'studio') return say(t('房间已卸载。现在长按拖拽物件连重力都不管了！', 'Studio unmounted. Long-press drag now ignores gravity!'), 'arrange');
+    if (id === 'studio') return say(t('房间已卸载，世界只剩最后一层壳了。要不要干脆全部拆空？', 'Studio unmounted. Ready to unmount everything?'), 'umount -a');
     say(labelOf(id) + t('已卸载。', ' unmounted.'), id === 'cat' ? 'umount -a' : 'mount ' + id);
   }
 
@@ -926,8 +926,8 @@
     if (verb === 'sudo') { say(t('guest 不在 sudoers 中。已向 PID 9（橘猫）汇报。', 'guest is not in sudoers. PID 9 notified.'), 'pspsps', true); return render(); }
     if (verb === 'rm') { say(t('文明一点，这里请用 umount -a。', 'Be civilized—use umount -a here.'), 'umount -a', true); return render(); }
     if (verb === 'help' || verb === 'man') {
-      say(t('提示：长按任意物件 0.5 秒进入整理书桌；点太阳/月亮切日夜；命令支持 arrange · pspsps [keyboard|coffee|mouse|lamp] · stand lamp · mount switch · mount plaque',
-            'Tip: long-press any item 0.5s to arrange; click sun/moon for day/night; commands: arrange · pspsps [keyboard|coffee|mouse|lamp] · stand lamp · mount switch · mount plaque'), 'arrange');
+      say(t('提示：长按任意物件 0.5 秒进入整理书桌；点太阳/月亮切日夜；命令支持 umount machine · pspsps · stand lamp · mount blackcat · peel · cats',
+            'Tip: long-press any item 0.5s to arrange; click sun/moon for day/night; commands: umount machine · pspsps · stand lamp · mount blackcat · peel · cats'), 'umount machine');
       return render();
     }
     say(t('未知命令：', 'Unknown command: ') + command, 'help', true);
@@ -1383,6 +1383,35 @@
     });
   }
 
+  // === 无损 WebP 雪碧合图精准裁剪 helper（全分辨率像素级对齐，0 额外请求） ===
+  function applyAtlasFrame(el, name) {
+    const atlas = window.ITEMS_ATLAS;
+    if (!atlas || !atlas.frames || !atlas.frames[name]) return;
+    const [sx, sy, sw, sh] = atlas.frames[name];
+    const bw = (atlas.w / sw) * 100;
+    const bh = (atlas.h / sh) * 100;
+    const px = atlas.w > sw ? (sx / (atlas.w - sw)) * 100 : 0;
+    const py = atlas.h > sh ? (sy / (atlas.h - sh)) * 100 : 0;
+    el.style.backgroundSize = `${bw.toFixed(4)}% ${bh.toFixed(4)}%`;
+    el.style.backgroundPosition = `${px.toFixed(4)}% ${py.toFixed(4)}%`;
+  }
+  function makeDockThumb(name) {
+    const box = document.createElement('span');
+    box.className = 'dock-thumb-box';
+    const thumb = document.createElement('span');
+    thumb.className = 'dock-thumb';
+    const atlas = window.ITEMS_ATLAS;
+    const f = atlas && atlas.frames && atlas.frames[name];
+    if (f) {
+      const scale = Math.min(42 / f[2], 32 / f[3]);
+      thumb.style.width = Math.max(12, Math.round(f[2] * scale)) + 'px';
+      thumb.style.height = Math.max(12, Math.round(f[3] * scale)) + 'px';
+      applyAtlasFrame(thumb, name);
+    }
+    box.appendChild(thumb);
+    return box;
+  }
+
   function positionProp(el, meta) {
     const slot = state.layout.items[meta.id];
     const tipped = meta.id === 'lamp' && state.lampPhase === 'tipped' && has('lamp');
@@ -1394,8 +1423,7 @@
         : (lampOff ? 'lamp-off'
         : (meta.id === 'switch' && state.layout.switchOn ? 'switch-on'
         : (meta.id === 'library' && stk !== 'crooked' ? `library-${stk}` : meta.id)));
-      el.style.setProperty('--day', `url("art/items/${sprite}.png")`);
-      el.style.setProperty('--night', `url("art/items/${sprite}-night.png")`);
+      applyAtlasFrame(el, sprite);
     }
     el.style.left = (((slot.x - geom.ax) / W) * 100).toFixed(3) + '%';
     el.style.top = (((slot.y - geom.ay) / H) * 100).toFixed(3) + '%';
@@ -1450,13 +1478,9 @@
       b.className = 'dock-item';
       b.setAttribute('aria-pressed', String(on));
       b.title = (isEn() ? f.en : f.zh) + (on ? t(' · 点击卸载', ' · click to umount') : t(' · 点击挂载', ' · click to mount'));
-      const img = document.createElement('img');
-      img.className = 'dock-thumb';
-      img.src = `art/items/${f.thumb}.png`;
-      img.alt = '';
       const span = document.createElement('span');
       span.textContent = isEn() ? f.en : f.zh;
-      b.append(img, span);
+      b.append(makeDockThumb(f.thumb), span);
       b.addEventListener('click', () => {
         if (f.id === 'machine') {
           if (on) { tryUnmountMachine(true); return; }
@@ -1488,13 +1512,9 @@
       b.setAttribute('aria-pressed', String(on));
       b.title = isEn() ? meta.en : meta.zh;
       const thumb = meta.thumb || (meta.id === 'switch' ? 'switch-on' : meta.id);
-      const img = document.createElement('img');
-      img.className = 'dock-thumb';
-      img.src = `art/items/${thumb}.png`;
-      img.alt = '';
       const span = document.createElement('span');
       span.textContent = isEn() ? meta.en : meta.zh;
-      b.append(img, span);
+      b.append(makeDockThumb(thumb), span);
       b.addEventListener('click', () => {
         if (meta.core) {
           if (on) { state.mounted.delete(meta.id); slot.on = false; }
@@ -1677,7 +1697,12 @@
     for (const b of $$('.drive,.screen,.keyboard')) b.hidden = !has('machine');
 
     const emptyWorld = state.mounted.size === 0;
-    $('#void-rescue').hidden = !emptyWorld || !shellPanel.hidden || state.editing;
+    const needShellRescue = !emptyWorld && !has('machine');
+    const rescueBtn = $('#void-rescue');
+    rescueBtn.hidden = (!emptyWorld && !needShellRescue) || !shellPanel.hidden || state.editing;
+    $('#void-rescue-text').textContent = emptyWorld
+      ? 'mount ~/world'
+      : t('打开贝壳终端 (Shell)', 'Open Shell Terminal');
     $('#new-post-dot').hidden = !state.hasRemoteUpdate || !has('machine');
 
     updateLampGlow();
@@ -1778,7 +1803,10 @@
     }
     shellPanel.hidden ? openPanel('shell-panel') : (shellPanel.hidden = true);
   });
-  $('#void-rescue').addEventListener('click', () => run('mount ~/world'));
+  $('#void-rescue').addEventListener('click', () => {
+    if (state.mounted.size === 0) run('mount ~/world');
+    else { openPanel('shell-panel'); render(); }
+  });
 
   for (const b of $$('.close-btn')) {
     b.addEventListener('click', () => { const target = $('#' + b.dataset.close); if (target) target.hidden = true; render(); });
