@@ -135,8 +135,8 @@ button:focus-visible {outline:2px solid var(--mint);outline-offset:2px}
   border-color:rgba(147,243,196,.72);background-color:rgba(14,33,44,.22);
 }
 
-/* 长按蓄力环（按住任意物件 0.5 秒进整理模式） */
-.prop.holding {
+/* 长按蓄力环（按住任意物件或桌面/主机 0.5 秒进整理模式） */
+.prop.holding, .hotspot.holding {
   outline:2px solid rgba(147,243,196,.85);outline-offset:3px;border-radius:8px;
   animation:hold-pulse .48s ease-out forwards;
 }

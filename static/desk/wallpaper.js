@@ -848,7 +848,7 @@
         `Theme:  ${isNight() ? t('夜间', 'Night') : t('白天', 'Day')} · Ruby ${itemVisible('lamp') ? (state.lampPhase === 'tipped' ? 'TIPPED' : 'ON') : 'OFF'}`,
         `Mounts: ${state.mounted.size}/${OBJECT_IDS.length} · Props: ${onDesk}/${ITEM_CATALOG.length}`,
         `Cat:    ${has('cat') ? 'PID 9 @ ' + state.perch : 'off'}`,
-      ].join('\n'), 'arrange');
+      ].join('\n'), 'df -h');
       return render();
     }
     if (verb === 'sudo') { say(t('guest 不在 sudoers 中。已向 PID 9（橘猫）汇报。', 'guest is not in sudoers. PID 9 notified.'), 'pspsps', true); return render(); }
@@ -1514,6 +1514,49 @@
   }
 
   // === 事件绑定 ===
+  // 长按桌面/固定热区（如电脑屏幕、键盘、软驱等）0.5 秒也可进整理模式，且松手后绝不误触发点击弹出控制台！
+  let sceneHoldTimer = null, sceneHoldX = 0, sceneHoldY = 0, sceneHoldEl = null;
+  let suppressNextSceneClick = false;
+  function cancelSceneHold() {
+    clearTimeout(sceneHoldTimer);
+    sceneHoldTimer = null;
+    if (sceneHoldEl) { sceneHoldEl.classList.remove('holding'); sceneHoldEl = null; }
+  }
+  scene.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || state.editing) return;
+    if (e.target.closest('.prop')) return; // 可拖物件由 attachDragAndLongPress 独立处理
+    suppressNextSceneClick = false;
+    sceneHoldX = e.clientX;
+    sceneHoldY = e.clientY;
+    sceneHoldEl = e.target.closest('.hotspot');
+    if (sceneHoldEl) sceneHoldEl.classList.add('holding');
+    clearTimeout(sceneHoldTimer);
+    sceneHoldTimer = setTimeout(() => {
+      cancelSceneHold();
+      suppressNextSceneClick = true;
+      setEditing(true);
+      showToast(t('已进入整理模式，拖动可移动物件或从底部物品箱拿取小物', 'Arrange mode active — drag items or pick from inventory'));
+    }, 480);
+  });
+  scene.addEventListener('pointermove', e => {
+    if (sceneHoldTimer && Math.hypot(e.clientX - sceneHoldX, e.clientY - sceneHoldY) > 6) cancelSceneHold();
+  });
+  scene.addEventListener('pointerup', () => {
+    cancelSceneHold();
+    if (suppressNextSceneClick) setTimeout(() => { suppressNextSceneClick = false; }, 120);
+  });
+  scene.addEventListener('pointercancel', cancelSceneHold);
+  scene.addEventListener('click', e => {
+    if (suppressNextSceneClick) {
+      suppressNextSceneClick = false;
+      e.stopPropagation();
+      e.preventDefault();
+    }
+  }, true);
+  scene.addEventListener('contextmenu', e => {
+    if (e.target.closest('.prop,.hotspot')) e.preventDefault();
+  });
+
   for (const el of $$('.hotspot')) {
     el.addEventListener('mouseenter', () => {
       const msg = hintForFixed(el.dataset.key);
@@ -1701,8 +1744,8 @@
 
   // === 初始化 + 读取 URL / Hash 参数（支持 ?d= 或 #d= 分享布局直达！） ===
   applyTheme();
-  say(t('提示：长按任意物件 0.5 秒可进入整理书桌；点太阳/月亮切日夜；点木墙挂牌也可整理。',
-        'Tip: hold any item 0.5s to arrange; click sun/moon for day/night.'), 'arrange');
+  say(t('提示：长按任意物件或屏幕 0.5 秒可整理书桌；点太阳/月亮切日夜；试着先卸载电脑看看？',
+        'Tip: hold any item 0.5s to arrange; click sun/moon for day/night; try umount machine!'), 'umount machine');
 
   const hParams = new URLSearchParams(location.hash.replace(/^#/, ''));
   const qParams = new URLSearchParams(location.search);
