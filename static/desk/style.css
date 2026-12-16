@@ -10,11 +10,7 @@
   --amber:#ffc381;
   --line:#33505c;
   --mist:#fffbed;
-  --cat:url("art/cat.webp");
-  --cat-kb:url("art/cat-keyboard.webp");
-  --cat-coffee:url("art/cat-coffee.webp");
-  --cat-mouse:url("art/cat-mouse.webp");
-  --cat-lamp:url("art/cat-lamp.webp");
+  --cats-atlas:url("art/cats-atlas.webp");
   --items-atlas:url("art/items-atlas.webp");
   --mono:"Cascadia Mono","SFMono-Regular",Consolas,monospace;
   --audio:0;
@@ -22,11 +18,7 @@
 :root[data-theme=night] {
   --bg:#09111d;
   --mist:#ffe2c1;
-  --cat:url("art/cat-night.webp");
-  --cat-kb:url("art/cat-keyboard-night.webp");
-  --cat-coffee:url("art/cat-coffee-night.webp");
-  --cat-mouse:url("art/cat-mouse-night.webp");
-  --cat-lamp:url("art/cat-lamp-night.webp");
+  --cats-atlas:url("art/cats-atlas-night.webp");
   --items-atlas:url("art/items-atlas-night.webp");
 }
 html,body {
@@ -411,7 +403,7 @@ button:focus-visible {outline:2px solid var(--mint);outline-offset:2px}
 [data-empty] .drive::before {content:"";position:absolute;left:10%;top:36%;width:63%;height:100%}
 [data-empty] .drive:hover .cartridge {filter:brightness(1.14) drop-shadow(0 4px 2px rgba(24,14,28,.55))}
 
-/* 橘猫（PID 9）全部活泼姿态 */
+/* 橘猫（PID 9）全部活泼姿态（6 套动作全部打包进单张 cats-atlas.webp） */
 .cat {
   z-index:330;
   left:57.97%;top:27.22%;width:17.50%;height:21.11%;
@@ -419,16 +411,21 @@ button:focus-visible {outline:2px solid var(--mint);outline-offset:2px}
 .scene.ready .cat {transition:left .34s steps(8), top .34s steps(8)}
 .cat::before {
   content:"";position:absolute;inset:0;pointer-events:none;
-  background:var(--cat) 0 0/200% 100% no-repeat;
+  background-image:var(--cats-atlas);background-repeat:no-repeat;
+  background-size:257.1429% 623.6842%;
+  background-position-x:0%;background-position-y:0%;
+  --cat-x-end:127.2727%;
 }
 .cat[data-turned]::before, .cat[data-flip]::before {transform:scaleX(-1)}
 .cat:hover::before {filter:brightness(1.12)}
-[data-awake] .cat::before {background-position:100% 0}
+[data-awake] .cat::before {background-position-x:63.6364%}
 [data-awake]:not([data-perch=home]):not([data-perch=keyboard]):not([data-perch=coffee]):not([data-perch=mouse]):not([data-perch=lamp]) .cat::before {animation:perch .42s steps(4)}
 
 .scene[data-perch=keyboard] .cat::before {
-  background-image:var(--cat-kb);transform:none;
-  background-position:100% 0;
+  transform:none;
+  background-size:257.1429% 623.6842%;
+  background-position-x:63.6364%;background-position-y:19.5980%;
+  --cat-x-end:127.2727%;
 }
 .scene[data-perch=keyboard][data-cat-phase=active] .cat::before {
   animation:cat-play .58s steps(2) infinite;
@@ -436,34 +433,39 @@ button:focus-visible {outline:2px solid var(--mint);outline-offset:2px}
 
 /* 3 帧自然蘸咖啡：dip (0%) -> lick (50%) -> done 满足眯眼端坐 (100%) */
 .scene[data-perch=coffee] .cat::before {
-  background-image:var(--cat-coffee);
-  background-size:300% 100%;
-  background-position:100% 0;
+  background-size:300% 592.5%;
+  background-position-x:100%;background-position-y:39.5939%;
 }
-.scene[data-perch=coffee][data-cat-phase=dip] .cat::before {background-position:0% 0}
-.scene[data-perch=coffee][data-cat-phase=lick] .cat::before {background-position:50% 0}
-.scene[data-perch=coffee][data-cat-phase=done] .cat::before {background-position:100% 0}
+.scene[data-perch=coffee][data-cat-phase=dip] .cat::before {background-position-x:0%}
+.scene[data-perch=coffee][data-cat-phase=lick] .cat::before {background-position-x:50%}
+.scene[data-perch=coffee][data-cat-phase=done] .cat::before {background-position-x:100%}
 
 /* 拨鼠标：连拍 3 下后静蹲观察 */
 .scene[data-perch=mouse] .cat::before {
-  background-image:var(--cat-mouse);transform:none;
-  background-position:0% 0;
+  transform:none;
+  background-size:288% 564.2857%;
+  background-position-x:0%;background-position-y:61.0256%;
+  --cat-x-end:106.3830%;
 }
 .scene[data-perch=mouse][data-cat-phase=active] .cat::before {
   animation:cat-play .62s steps(2) infinite;
 }
 .scene[data-perch=mouse][data-cat-phase=active] [data-part=mouse] {animation:mouse-wiggle .62s steps(2) infinite}
 .scene[data-perch=lamp] .cat::before {
-  background-image:var(--cat-lamp);
-  background-position:100% 0;
+  background-size:300% 564.2857%;
+  background-position-x:50%;background-position-y:83.0769%;
 }
 .scene[data-perch=lamp][data-lamp-phase=aim] .cat::before {
-  background-position:100% 0;animation:cat-aim .35s ease-in-out infinite alternate;
+  background-position-x:50%;animation:cat-aim .35s ease-in-out infinite alternate;
 }
-.scene[data-perch=lamp][data-lamp-phase=falling] .cat::before {background-position:0 0}
-.scene[data-perch=home] .cat::before {background-image:url("art/home-cat.webp")}
+.scene[data-perch=lamp][data-lamp-phase=falling] .cat::before {background-position-x:0%}
+.scene[data-perch=home] .cat::before {
+  background-size:342.8571% 740.625%;
+  background-position-x:0%;background-position-y:100%;
+}
+.scene[data-perch=home][data-awake] .cat::before {background-position-x:41.1765%}
 
-@keyframes cat-play {from {background-position:0% 0} to {background-position:200% 0}}
+@keyframes cat-play {from {background-position-x:0%} to {background-position-x:var(--cat-x-end, 100%)}}
 @keyframes cat-aim {from {transform:translateY(0)} to {transform:translateY(-2px)}}
 @keyframes mouse-wiggle {0% {transform:translate(0,0)} 50% {transform:translate(2px,-1px)} 100% {transform:translate(0,0)}}
 

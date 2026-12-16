@@ -1,6 +1,7 @@
+{{ $diskMap := dict "disk-mountain" 0 "disk-cache" 1 "disk-zstd" 2 "disk-git" 3 "disk-append" 4 "disk-bugs" 5 "disk-archive" 6 "disk-tiny" 7 }}
 {{ range . }}
 <a class="entry" {{ with .Params.volume }}data-disk="{{ . }}"{{ end }} href="{{ .RelPermalink }}">
-  <img src="{{ printf "art/%s.png" .Params.art | relURL }}" width="88" height="88" alt="">
+  <span class="disk-ico" style="--disk:{{ index $diskMap .Params.art | default 0 }}" aria-hidden="true"></span>
   <div>
     <div class="meta"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time><span>{{ .Params.topic }}</span></div>
     <h3>{{ .Title }}</h3>

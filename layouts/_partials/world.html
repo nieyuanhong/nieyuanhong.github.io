@@ -2,8 +2,8 @@
 <section id="world">
   <div class="hero">
     <div class="studio">
-      {{ range slice "landscape" "lua" "grid" "studio" "garden" "lamp" "machine" "cable" "mouse" "library" "coffee" "shell" }}
-      <span class="layer{{ if eq . "grid" }} grid{{ end }}" data-part="{{ . }}" style="--day:url('{{ printf "art/world/%s.png" . | relURL }}');--night:url('{{ printf "art/world/%s-night.png" . | relURL }}')"></span>
+      {{ range $idx, $part := slice "landscape" "lua" "grid" "studio" "garden" "lamp" "machine" "cable" "mouse" "library" "coffee" "shell" }}
+      <span class="layer{{ if eq $part "grid" }} grid{{ end }}" data-part="{{ $part }}" style="--slice:{{ $idx }}"></span>
       {{ end }}
       <span class="steam"></span>
       {{ range slice (slice "garden" "node_modules (4.8 GiB) · 点一下卸载" "node_modules (4.8 GiB) · click to unmount") (slice "coffee" "Java 咖啡 · 点一下卸载" "Java coffee · click to unmount") (slice "lamp" "Ruby 钻石台灯 · 点一下关灯" "Ruby crystal lamp · click to unmount") (slice "library" "文章库 · 点一下收起" "Library · click to unmount") }}
@@ -55,10 +55,11 @@
           {{ range $part := slice (slice "studio" "工作室" "Studio") (slice "landscape" "山水" "Lake") (slice "lua" "Lua 月亮" "Lua") (slice "machine" "电脑" "PC") (slice "cat" "橘猫" "Cat") (slice "library" "文章库" "Library") (slice "coffee" "Java 咖啡" "Java") (slice "lamp" "Ruby 台灯" "Ruby") (slice "garden" "node_modules" "node_modules") (slice "mouse" "鼠标" "Mouse") (slice "python" "Python 线" "Python") (slice "shell" "Shell 贝壳" "Shell") }}
           <button class="switch" type="button" data-mount="{{ index $part 0 }}">{{ if $zh }}{{ index $part 1 }}{{ else }}{{ index $part 2 }}{{ end }}</button>
           {{ end }}
+          {{ $diskMap := dict "disk-mountain" 0 "disk-cache" 1 "disk-zstd" 2 "disk-git" 3 "disk-append" 4 "disk-bugs" 5 "disk-archive" 6 "disk-tiny" 7 }}
           {{ range $post := .posts }}
           {{ with .Params.volume }}
           <button class="switch" type="button" data-volume="{{ . }}" title="{{ $post.Title }}" aria-label="{{ . }} · {{ $post.Title }}">
-            <img src="{{ printf "art/%s.png" $post.Params.art | relURL }}" width="18" height="18" alt="">{{ . }}
+            <span class="disk-ico disk-sm" style="--disk:{{ index $diskMap $post.Params.art | default 0 }}" aria-hidden="true"></span>{{ . }}
           </button>
           {{ end }}
           {{ end }}

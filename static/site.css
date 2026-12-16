@@ -3,7 +3,7 @@
 :root {
   --bg:#fffefa; --ink:#172f39; --muted:#51636a; --soft:#63737a;
   --rule:#dedfd8; --accent:#08796e; --paper:#f3f6f0; --track:#dce6de;
-  --cat:url("art/cat.png");
+  --cat:url("art/home-cats.webp");
   --sky:#f8f5e9; --mist:#fffbed;
   --code-k:#9e341c; --code-t:#086960; --code-f:#1b5299; --code-s:#2a6834;
   --code-m:#7a3b8c; --code-o:#824912; --code-p:#4d6068; --code-v:#1d4f63;
@@ -14,7 +14,7 @@
   color-scheme:dark;
   --bg:#101b2a; --ink:#f4f3ec; --muted:#c0d1db; --soft:#9db4be;
   --rule:#2d4050; --accent:#68d6bc; --paper:#172739; --track:#30475a;
-  --cat:url("art/cat-night.png");
+  --cat:url("art/home-cats-night.webp");
   --sky:#14253b; --mist:#ffe2c1;
   --code-k:#ff9b70; --code-t:#68d6bc; --code-f:#7fc4ff; --code-s:#9ce08b;
   --code-m:#d9a6ff; --code-o:#ffd27d; --code-p:#9db4be; --code-v:#b7e4f9;
@@ -55,7 +55,12 @@ nav a[aria-current]::after {content:"";position:absolute;bottom:16px;width:18px;
 .heading a:hover,.after a:hover,.social a:hover {text-decoration:underline;text-underline-offset:4px}
 .entry {display:grid;align-items:center;grid-template-columns:clamp(88px,18%,116px) 1fr;gap:clamp(16px,2vw,28px)}
 .entry+.entry {margin-top:24px;padding-top:24px;border-top:1px solid var(--rule)}
-.entry img {width:100%;height:auto;filter:drop-shadow(0 3px 0 #1425361f)}
+.disk-ico {
+  display:block;width:100%;aspect-ratio:1;image-rendering:pixelated;
+  background:url("art/disks-atlas.webp") calc(var(--disk, 0) * 100% / 7) 0/800% 100% no-repeat;
+}
+.disk-ico.disk-sm {width:18px;height:18px;flex:none}
+.entry img, .entry .disk-ico {width:100%;height:auto;filter:drop-shadow(0 3px 0 #1425361f)}
 .entry h3 {font-size:clamp(18px,1.53vw,23px);margin:7px 0;line-height:1.4}
 html[lang=zh-CN] .entry h3 {text-wrap:pretty}
 .meta {font:14px/1.3 var(--mono);color:var(--soft);gap:12px}

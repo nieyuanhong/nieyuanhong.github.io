@@ -10,11 +10,15 @@
   isolation:isolate;
   pointer-events:none
 }
-/* 与 800 × 232 原画同一坐标系。按钮只占用物件所在的区域。 */
+/* 与 800 × 232 原画同一坐标系（12 层合并为单张 world-atlas.webp）。按钮只占用物件所在的区域。 */
 .layer {
-  position:absolute;inset:0;background:var(--day) center/100% 100% no-repeat;
+  position:absolute;inset:0;
+  background-image:url("art/world-atlas.webp");
+  background-repeat:no-repeat;
+  background-size:100% 1200%;
+  background-position:0 calc(var(--slice, 0) * 100% / 11);
 }
-:root[data-theme=night] .layer {background-image:var(--night)}
+:root[data-theme=night] .layer {background-image:url("art/world-atlas-night.webp")}
 .layer[data-off] {opacity:0}
 .studio:not([data-noroom]) :is([data-part=landscape],[data-part=lua],.grid) {clip-path:inset(0 0 40% 0)}
 /* 夜间卸掉 Ruby 宝石台灯后，桌面与房间暗下来，只留 CRT 绿屏与窗外月光。 */
@@ -73,8 +77,11 @@
 [data-perch=home] .cat {top:34%;left:68%;width:11%;height:28.9%}
 [data-perch=home][data-empty] .cat {top:32%;left:67%}
 .studio[data-perch=home] .cat::before {
-  top:0;height:100%;background-image:url("art/home-cat.png")
+  top:0;height:100%;
+  background-size:266.6667% 221.875%;
+  background-position-x:0%;background-position-y:100%;
 }
+.studio[data-perch=home][data-awake] .cat::before {background-position-x:60%}
 [data-perch=desk] .cat {top:64%;left:87.25%;width:12%;height:17%}
 [data-perch=desk]:has([data-part=library][data-off]) .cat {top:73%}
 
@@ -83,21 +90,21 @@
 .studio button:enabled {pointer-events:auto;touch-action:manipulation;cursor:pointer}
 .studio button:disabled {cursor:default}
 .grid {
-  mask:url("art/tiles.png") 0 0/1300% 100% no-repeat
+  mask:url("art/tiles.webp") 0 0/1300% 100% no-repeat
 }
 [data-empty] .grid {mask-position:100% 0}
 [data-noroom] .grid {display:none}
 .drive {left:72%;top:62.5%;width:11%;height:17.241%}
 .terminal {
   left:10.42%;top:9.86%;width:83.33%;height:75.08%;
-  background:url("art/terminal.png") 0 0/300% 100% no-repeat
+  background:url("art/terminal.webp") 0 0/300% 100% no-repeat
 }
 [data-empty] .terminal {background-position:50% 0}
 [data-awake] .terminal {background-position:100% 0}
 .terminal::after {content:"";left:15%;top:87%;width:9%;height:3.7%;background:#9dffc6}
 .cartridge {
   left:12.5%;top:42.5%;width:54.55%;height:120%;
-  background:url("art/disk-mountain.png") center/100% 100% no-repeat;
+  background:url("art/disks-atlas.webp") 0 0/800% 100% no-repeat;
   transform-origin:top;transform:translateY(-19%) scaleY(.34);clip-path:inset(55% 0 0)
 }
 [data-empty] .cartridge {
@@ -113,11 +120,13 @@
 .cat {left:67.375%;top:8.62%;width:14%;height:19.83%}
 .cat::before {
   content:"";left:0;top:-21.74%;width:100%;height:165.22%;pointer-events:none;
-  background:var(--cat) 0 0/200% 100% no-repeat
+  background-image:var(--cat);background-repeat:no-repeat;
+  background-size:200% 186.8421%;
+  background-position-x:0%;background-position-y:0%;
 }
 .cat[data-turned]::before {transform:scaleX(-1)}
 .cat:is(:hover,:focus-visible)::before {filter:brightness(1.1)}
-[data-awake] .cat::before {background-position:100% 0}
+[data-awake] .cat::before {background-position-x:100%}
 .steam {
   left:56.75%;bottom:32.8%;width:1.25%;height:8%;background:var(--mist);
   clip-path:polygon(50% 100%,50% 75%,30% 75%,30% 45%,60% 45%,60% 20%,40% 20%,40% 0,60% 0,60% 12%,80% 12%,80% 55%,50% 55%,50% 67%,70% 67%,70% 100%);
