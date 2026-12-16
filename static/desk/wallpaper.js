@@ -943,13 +943,22 @@
     render();
   }
 
+  function syncBannerPanelState() {
+    if (!IS_EMBED || !isBanner()) return;
+    const anyOpen = ![shellPanel, notesPanel, mousePanel, noteEditor].every(p => p.hidden);
+    try { window.parent.postMessage({ type: 'mount-world:panel', open: anyOpen }, '*'); } catch {}
+  }
+
   function openPanel(id) {
-    ensureExpanded();
+    // 手机窄横幅高度不足 240px 时自动展全屏；桌面横幅就地在左侧弹出，绝不擅自劫持全屏！
+    if (isBanner() && (window.innerWidth <= 720 || window.innerHeight < 280)) ensureExpanded();
     if (state.editing) setEditing(false);
     for (const p of [shellPanel, notesPanel, mousePanel, noteEditor]) p.hidden = p.id !== id;
+    syncBannerPanelState();
   }
   function closeAllPanels() {
     for (const p of [shellPanel, notesPanel, mousePanel, noteEditor]) p.hidden = true;
+    syncBannerPanelState();
   }
 
   function returnToBlog() {
@@ -1088,11 +1097,16 @@
       case 'library':
       case 'floppybox':
         state.hasRemoteUpdate = false;
-        notesPanel.hidden ? openPanel('notes-panel') : (notesPanel.hidden = true);
+        if (isBanner() && IS_EMBED) {
+          try { window.parent.postMessage({ type: 'mount-world:scroll-posts' }, '*'); } catch {}
+          showToast(t('已为你滚动到下方文章列表（点「全屏书桌」可在书桌内翻阅手记）', 'Scrolled to the article shelf below (open Full Desk for inline shelf)'));
+          return;
+        }
+        notesPanel.hidden ? openPanel('notes-panel') : closeAllPanels();
         render();
         return;
       case 'shell':
-        shellPanel.hidden ? openPanel('shell-panel') : (shellPanel.hidden = true);
+        shellPanel.hidden ? openPanel('shell-panel') : closeAllPanels();
         render();
         return;
       case 'lamp':
@@ -1796,12 +1810,12 @@
   $('#drive-btn').addEventListener('click', () => { if (!state.editing) run(has('landscape') ? 'umount landscape' : 'mount landscape'); });
   $('#mouse-btn').addEventListener('click', () => {
     if (state.editing) return;
-    mousePanel.hidden ? openPanel('mouse-panel') : (mousePanel.hidden = true);
+    mousePanel.hidden ? openPanel('mouse-panel') : closeAllPanels();
   });
   $('#screen-btn').addEventListener('click', () => {
     if (state.editing) return;
     if (connection()) { openPanel('mouse-panel'); showToast(t('鼠标已断连，翻过来切到蓝牙即可恢复', 'Mouse disconnected — flip it to Bluetooth')); return; }
-    shellPanel.hidden ? openPanel('shell-panel') : (shellPanel.hidden = true);
+    shellPanel.hidden ? openPanel('shell-panel') : closeAllPanels();
   });
   $('#kbd-btn').addEventListener('click', () => {
     if (state.editing) return;
@@ -1811,7 +1825,7 @@
       render();
       return;
     }
-    shellPanel.hidden ? openPanel('shell-panel') : (shellPanel.hidden = true);
+    shellPanel.hidden ? openPanel('shell-panel') : closeAllPanels();
   });
   $('#void-rescue').addEventListener('click', () => {
     if (state.mounted.size === 0) run('mount ~/world');
@@ -1819,7 +1833,7 @@
   });
 
   for (const b of $$('.close-btn')) {
-    b.addEventListener('click', () => { const target = $('#' + b.dataset.close); if (target) target.hidden = true; render(); });
+    b.addEventListener('click', () => { const target = $('#' + b.dataset.close); if (target) target.hidden = true; syncBannerPanelState(); render(); });
   }
 
   $('#pc-remove-btn').title = t('卸载复古电脑 (umount machine)', 'Unmount CRT PC');
@@ -1907,6 +1921,7 @@
     state.layout.noteText = $('#note-input').value.trim().slice(0, 48);
     saveLayout();
     noteEditor.hidden = true;
+    syncBannerPanelState();
     showToast(t('便签已贴在木墙上', 'Sticky note pinned'));
     render();
   });
@@ -2003,6 +2018,9 @@
       cfg.themeMode = d.theme;
       applyTheme();
       render();
+    } else if (d.type === 'mount-world:open-shell') {
+      shellPanel.hidden ? openPanel('shell-panel') : closeAllPanels();
+      render();
     } else if (d.type === 'mount-world:mode') {
       if (d.banner) {
         if (state.editing) finishEditing(false);
@@ -2049,6 +2067,8 @@
   const stkP = pickParam('sticker');
   if (stkP && ['crooked', 'peeled', 'straight'].includes(stkP)) state.layout.sticker = stkP;
   if (pickParam('cat')) setCatPerch(pickParam('cat'), false);
+  if (pickParam('panel') === 'shell') openPanel('shell-panel');
+  if (pickParam('toast') === 'demo') showToast(t('撕下来了！破案了——这本本来叫 D 语言，当年只是 C 抢先点了个后置自增。', 'Peeled off! Case closed—it was D all along.'), 60000);
 
   render();
   requestAnimationFrame(() => requestAnimationFrame(() => scene.classList.add('ready')));
