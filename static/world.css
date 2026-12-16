@@ -15,7 +15,11 @@
 .hero-fade {
   position:absolute;inset:0;z-index:1;pointer-events:none;
   background:linear-gradient(90deg, var(--sky) 0%, var(--sky) 31%, color-mix(in srgb, var(--sky) 86%, transparent) 41%, transparent 56%);
+  transition:opacity .22s ease;
 }
+html.banner-panel-open .hero-fade,
+html.banner-panel-open .hero .wrap.intro {opacity:0;pointer-events:none}
+html.banner-panel-open .hero .intro :is(h1,p,a,.launch,.launch-desk) {pointer-events:none}
 .hero-desk-wrap.is-full {
   position:fixed;inset:0;z-index:9999;background:#09111d;
 }

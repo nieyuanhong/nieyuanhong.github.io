@@ -23,6 +23,8 @@
     if (sharedCode) q.set('d', sharedCode);
     if (deskFlag === 'showcase' || params.get('showcase') === '1') q.set('showcase', '1');
     if (params.get('edit') === '1') q.set('edit', '1');
+    if (params.get('panel')) q.set('panel', params.get('panel'));
+    if (params.get('toast')) q.set('toast', params.get('toast'));
     return '/desk/?' + q.toString();
   }
 
@@ -31,6 +33,7 @@
     isFull = on;
     wrap.classList.toggle('is-full', on);
     root.classList.toggle('desk-open', on);
+    if (on) root.classList.remove('banner-panel-open');
     try {
       frame.contentWindow && frame.contentWindow.postMessage({
         type: 'mount-world:mode',
@@ -56,7 +59,14 @@
     root.classList.add('desk-open');
   }
 
-  if (openShellBtn) openShellBtn.addEventListener('click', () => setFull(true, { openShell: true }));
+  if (openShellBtn) {
+    openShellBtn.addEventListener('click', () => {
+      if (window.innerWidth <= 860) setFull(true, { openShell: true });
+      else {
+        try { frame.contentWindow && frame.contentWindow.postMessage({ type: 'mount-world:open-shell' }, '*'); } catch {}
+      }
+    });
+  }
   if (openDeskBtn) openDeskBtn.addEventListener('click', () => setFull(true));
 
   // 双向主题同步：博客顶栏日夜按钮 <-> 书桌太阳/月亮
@@ -74,10 +84,17 @@
     const d = e.data;
     if (!d || typeof d !== 'object') return;
     if (d.type === 'mount-world:expand') {
+      root.classList.remove('banner-panel-open');
       wrap.classList.add('is-full');
       root.classList.add('desk-open');
       isFull = true;
+    } else if (d.type === 'mount-world:panel') {
+      root.classList.toggle('banner-panel-open', !!d.open && !isFull);
+    } else if (d.type === 'mount-world:scroll-posts') {
+      const shelf = document.querySelector('#shelf');
+      if (shelf) shelf.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } else if (d.type === 'mount-world:close') {
+      root.classList.remove('banner-panel-open');
       setFull(false);
     } else if (d.type === 'mount-world:theme' && (d.theme === 'day' || d.theme === 'night')) {
       if (root.dataset.theme !== d.theme) {
